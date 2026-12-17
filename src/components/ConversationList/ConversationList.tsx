@@ -4,6 +4,7 @@ import type { Conversation } from '@/types/conversation'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { NewConversationButton } from '@/components/NewConversation/NewConversationButton'
+import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import { StaleDataNotice } from '@/components/StaleDataNotice/StaleDataNotice'
 import { ConversationListItem } from './ConversationListItem'
 import styles from './ConversationList.module.css'
@@ -60,16 +61,14 @@ export function ConversationList({ selectedId }: ConversationListProps) {
 function ConversationListSkeleton() {
   return (
     <>
-      <p role="status" className="visually-hidden">
-        Chargement des conversations…
-      </p>
+      <LoadingStatus label="Chargement des conversations…" />
       <ul className={styles.list} aria-hidden="true">
-        {[0, 1, 2].map((index) => (
-          <li key={index} className={styles.skeletonItem}>
-            <span className={styles.skeletonAvatar} />
+        {[60, 45, 70, 50].map((width) => (
+          <li key={width} className={styles.skeletonItem}>
+            <Skeleton width={44} height={44} round />
             <span className={styles.skeletonLines}>
-              <span className={styles.skeletonLine} />
-              <span className={styles.skeletonLineShort} />
+              <Skeleton width={`${width}%`} height={14} />
+              <Skeleton width="30%" height={12} />
             </span>
           </li>
         ))}

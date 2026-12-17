@@ -1,0 +1,21 @@
+.skeleton {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #e9ebee 25%, #f5f6f7 50%, #e9ebee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.skeleton[data-round] {
+  border-radius: var(--radius-pill);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

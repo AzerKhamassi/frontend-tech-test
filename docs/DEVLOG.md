@@ -240,3 +240,39 @@ After a page reload, the list shows the old date again, because the mock API nev
 
 ### Result
 - `npm test` passes (112 tests), and `typecheck`, `lint` and `build` are clean.
+
+---
+
+## Step 5b: Read-your-writes fix and loading skeletons
+
+### Bug: "Conversation introuvable" right after creating a conversation
+**What happened**: in manual testing, the mock API that was running was a server started **before** the step 5 fix. Its list endpoint does not return conversations created after it starts. The sequence was:
+1. The conversation was created and the app opened it at once, from its cache.
+2. The app then refetched the list from the server, as it should.
+3. The server's answer did not contain the new conversation, so the refetch removed it from the cache and the view showed "introuvable".
+4. The dialog still offered "Démarrer une conversation" for that person, so each retry created a **duplicate**.
+
+**Root cause on the server**: already fixed in step 5. Restarting the API was enough.
+
+**Fix on the client anyway**: real backends can have the same gap. A read replica or a cache can briefly miss something just written. The app now guarantees **read-your-writes**:
+- Conversations created in the session are remembered under their own cache key, kept for the whole session.
+- Every list fetch adds back the ones the server does not return yet (`mergeCreatedConversations`), and forgets each one as soon as the server returns it.
+- So a new conversation never disappears, and it can never be created twice from the dialog.
+- A regression test reproduces the bug with a server that never returns the new conversation. It fails without the fix and passes with it.
+
+### Loading skeletons
+- A shared `Skeleton` building block (a shimmering placeholder) and a `LoadingStatus` component (the text screen readers hear) replace every "Chargement…" message:
+  - the **conversation list**: rows with an avatar and two lines (refactored onto the shared building block)
+  - the **conversation**: a header, a day pill, and bubbles of varied widths on both sides, then the composer, so loading already looks like a conversation
+  - the **messages** alone, when the conversation header is already known
+  - the **new-conversation dialog**: user rows
+- Skeletons are hidden from assistive technologies, and a single status message is announced. The full conversation skeleton does not announce the messages a second time.
+- `prefers-reduced-motion` stops the shimmer, through the global rule from step 2.
+
+### Checked
+- In the browser, with the unstable server: the list and conversation skeletons. Fixed an overflow in the composer skeleton that caused a horizontal scrollbar.
+- The dialog skeleton is covered by a test. The browser pane was hidden at that point, so it could not be checked visually.
+- `npm test` passes (115 tests), and `typecheck` and `lint` are clean. `build` was not run this time, because it shares the `.next` folder with the dev server that was running.
+
+### Lesson for testing
+Running a second `next dev`, a `next build` or a `.env.local` next to a running dev server reloads its pages: they share `.next`, and Next.js reloads when env files change. Manual checks should reuse the running dev server.

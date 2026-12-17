@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { Avatar } from '@/components/Avatar/Avatar'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
+import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import { getCorrespondent } from '@/domain/conversation'
 import { useConversations } from '@/hooks/useConversations'
 import { useCreateConversation } from '@/hooks/useCreateConversation'
@@ -50,9 +51,20 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
     content = <ErrorState error={failed.error} onRetry={() => failed.refetch()} retrying={failed.isFetching} />
   } else if (!users.data || !conversations.data) {
     content = (
-      <p role="status" className={styles.message}>
-        Chargement des utilisateurs…
-      </p>
+      <>
+        <LoadingStatus label="Chargement des utilisateurs…" />
+        <ul className={styles.users} aria-hidden="true">
+          {[45, 60, 40, 55].map((width) => (
+            <li key={width} className={styles.userSkeleton}>
+              <Skeleton width={44} height={44} round />
+              <span className={styles.userText}>
+                <Skeleton width={`${width}%`} height={14} />
+                <Skeleton width="70%" height={11} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </>
     )
   } else if (candidates.length === 0) {
     content = <p className={styles.message}>{query ? 'Aucun utilisateur ne correspond.' : 'Aucun autre utilisateur.'}</p>

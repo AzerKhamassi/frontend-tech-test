@@ -51,12 +51,6 @@
   padding: var(--space-4);
 }
 
-.loading {
-  padding: var(--space-8) 0;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 .messageList {
   display: flex;
   flex-direction: column;
@@ -208,4 +202,27 @@
 .composerError {
   padding-bottom: var(--space-2);
   color: var(--color-danger);
+}
+
+/* Loading skeletons */
+.daySkeleton {
+  align-self: center;
+  margin: var(--space-3) 0;
+}
+
+.bubbleSkeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.bubbleSkeleton[data-author='me'] {
+  align-items: flex-end;
+}
+
+/* Scoped for specificity: wins over the skeleton's own flex: none, whatever the CSS order. */
+.composerRow .inputSkeleton {
+  flex: 1;
 }

@@ -8,6 +8,7 @@ import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import { useSendMessage } from '@/hooks/useSendMessage'
 import type { Conversation } from '@/types/conversation'
 import { ConversationHeader } from './ConversationHeader'
+import { ConversationSkeleton } from './ConversationSkeleton'
 import { MessageComposer } from './MessageComposer'
 import { MessageList } from './MessageList'
 import styles from './ConversationView.module.css'
@@ -24,11 +25,7 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
 
   if (!conversations) {
     if (isError) return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />
-    return (
-      <p role="status" className={styles.loading}>
-        Chargement de la conversation…
-      </p>
-    )
+    return <ConversationSkeleton />
   }
 
   // Only the user's own conversations are in this list: a conversation of

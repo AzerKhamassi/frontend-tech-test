@@ -1,6 +1,6 @@
 import type { Conversation } from '@/types/conversation'
 import type { Message } from '@/types/message'
-import { getCorrespondent, sortByMostRecent } from '../conversation'
+import { getCorrespondent, mergeCreatedConversations, sortByMostRecent } from '../conversation'
 import { formatConversationDate, formatDayLabel, formatMessageTime, fromUnixSeconds, toIsoString } from '../date'
 import {
   MAX_MESSAGE_LENGTH,
@@ -128,5 +128,17 @@ describe('pending messages', () => {
     const input = [message({ id: -2, timestamp: 50 }), message({ id: 7, timestamp: 50 }), message({ id: -1, timestamp: 50 })]
 
     expect(sortChronologically(input).map((m) => m.id)).toEqual([7, -1, -2])
+  })
+})
+
+describe('mergeCreatedConversations', () => {
+  it('adds created conversations the server does not return yet', () => {
+    const fromServer = [conversation({ id: 1 })]
+    const created = [conversation({ id: 1 }), conversation({ id: 7 })]
+
+    const { conversations, pending } = mergeCreatedConversations(fromServer, created)
+
+    expect(conversations.map((c) => c.id)).toEqual([1, 7])
+    expect(pending.map((c) => c.id)).toEqual([7])
   })
 })

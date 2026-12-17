@@ -7,6 +7,7 @@ import { useMessages } from '@/hooks/useMessages'
 import type { Conversation } from '@/types/conversation'
 import type { User } from '@/types/user'
 import { MessageBubble } from './MessageBubble'
+import { MessagesSkeleton } from './ConversationSkeleton'
 import styles from './ConversationView.module.css'
 
 /** Within this distance of the bottom, new messages scroll into view. */
@@ -67,11 +68,7 @@ export function MessageList({ conversationId, userId, correspondent }: MessageLi
   } else if (isError) {
     content = <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />
   } else {
-    content = (
-      <p role="status" className={styles.loading}>
-        Chargement des messages…
-      </p>
-    )
+    content = <MessagesSkeleton />
   }
 
   return (
