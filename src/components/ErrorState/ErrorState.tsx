@@ -8,7 +8,7 @@ interface ErrorStateProps {
   retrying?: boolean
 }
 
-export function ErrorState({ error, onRetry, retrying = false }: ErrorStateProps) {
+export function ErrorState({ error, onRetry, retrying = false }: Readonly<ErrorStateProps>) {
   const { title, description } = getErrorMessage(error)
 
   return (

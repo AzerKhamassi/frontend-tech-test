@@ -17,7 +17,7 @@ interface ConversationViewProps {
   conversationId: Conversation['id']
 }
 
-export function ConversationView({ conversationId }: ConversationViewProps) {
+export function ConversationView({ conversationId }: Readonly<ConversationViewProps>) {
   const userId = useLoggedUserId()
   // Same query as the list pane: React Query shares it, no extra request.
   const { data: conversations, error, isError, isFetching, refetch } = useConversations(userId)

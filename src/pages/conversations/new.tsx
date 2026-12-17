@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import { ConversationList } from '@/components/ConversationList/ConversationList'
 import { ConversationNotFound } from '@/components/ConversationView/ConversationView'
 import { DraftConversationView } from '@/components/ConversationView/DraftConversationView'
-import { CrashFallback } from '@/components/ErrorBoundary/CrashFallback'
+import { renderCrashFallback } from '@/components/ErrorBoundary/CrashFallback'
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary'
 import { MessagingLayout } from '@/components/MessagingLayout/MessagingLayout'
 import { parseRouteId } from '@/lib/parseRouteId'
@@ -19,7 +19,7 @@ export default function NewConversationPage() {
       recipientId === null ? (
         <ConversationNotFound />
       ) : (
-        <ErrorBoundary key={recipientId} fallback={(reset) => <CrashFallback onRetry={reset} />}>
+        <ErrorBoundary key={recipientId} fallback={renderCrashFallback}>
           <DraftConversationView recipientId={recipientId} />
         </ErrorBoundary>
       )

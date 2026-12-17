@@ -19,7 +19,7 @@ interface AvatarProps {
 }
 
 /** Decorative: the name is always written next to it. */
-export function Avatar({ name, size = 'md' }: AvatarProps) {
+export function Avatar({ name, size = 'md' }: Readonly<AvatarProps>) {
   return (
     <span className={styles.avatar} data-size={size} style={{ backgroundColor: colorFor(name) }} aria-hidden="true">
       {getInitial(name)}

@@ -384,3 +384,17 @@ Checked: 12 new tests (helper, list search, axe with no results). All 144 pass, 
 - **`next-env.d.ts` is no longer committed**: Next 15.5 writes the build folder's path into it, which would break a fresh clone. `npm run typecheck` now generates it with `next typegen`, as Next recommends.
 - **Code review pass**: no TODO, `console.log`, `any` or ts-ignore. Two helpers were exported for no reason and are now private. `engines` now says Node ≥ 20.9 (Node 18 is end-of-life; `.nvmrc` pins 22).
 - **Docs**: README numbers and claims re-checked against the code (page sizes, scripts, architecture, test counts).
+
+### SonarQube (SonarJS rules)
+SonarQube for IDE flagged an inline component in `_app.tsx`, so the whole project was scanned with the same SonarJS rules (`eslint-plugin-sonarjs`, recommended set), from a scratch folder so the project gains no dependency.
+- **Fixed**:
+  - the error-boundary fallbacks are now module-level render functions, not inline arrows
+  - component props are `Readonly` (18 places)
+  - the conversation list was split: search and results are their own component, and the "N conversations trouvées" wording is a small helper (cognitive complexity was 20, the limit is 15)
+  - nested ternaries rewritten as statements (3 places)
+  - the mock server's middleware is split into one function per rule (complexity 19)
+  - the trailing-slash regex became a loop (super-linear backtracking)
+  - `prefetchQuery`, deprecated in TanStack Query 5, was replaced by `queryClient.query(...).catch()`
+  - the mobile-only end-to-end test is tagged `@mobile` and excluded from the desktop project, instead of being skipped
+- **Kept on purpose**: the `UnixSeconds` type alias ("redundant type alias"). It documents that API timestamps are in seconds, which is easy to get wrong.
+- 0 other findings. All 157 unit tests and 29 end-to-end tests pass.

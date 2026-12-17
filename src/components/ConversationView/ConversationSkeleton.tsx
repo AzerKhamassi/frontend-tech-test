@@ -12,7 +12,7 @@ const BUBBLES = [
 ]
 
 /** `announce` is false when a parent skeleton already tells screen readers what is loading. */
-export function MessagesSkeleton({ announce = true }: { announce?: boolean }) {
+export function MessagesSkeleton({ announce = true }: Readonly<{ announce?: boolean }>) {
   return (
     <>
       {announce && <LoadingStatus label="Chargement des messages…" />}

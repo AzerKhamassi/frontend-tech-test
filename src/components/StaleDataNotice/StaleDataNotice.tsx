@@ -6,7 +6,7 @@ interface StaleDataNoticeProps {
 }
 
 /** Data is on screen but could not be refreshed: say so without hiding it. */
-export function StaleDataNotice({ onRetry, retrying }: StaleDataNoticeProps) {
+export function StaleDataNotice({ onRetry, retrying }: Readonly<StaleDataNoticeProps>) {
   return (
     <p className={styles.notice} role="status">
       <span>Impossible d&apos;actualiser pour le moment.</span>

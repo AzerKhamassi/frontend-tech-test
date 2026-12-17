@@ -5,7 +5,7 @@ interface CrashFallbackProps {
 }
 
 /** Shown by an ErrorBoundary. Says nothing technical, offers a way out. */
-export function CrashFallback({ onRetry }: CrashFallbackProps) {
+export function CrashFallback({ onRetry }: Readonly<CrashFallbackProps>) {
   return (
     <div className={styles.error} role="alert">
       <p className={styles.title}>Oups, quelque chose s&apos;est mal passé</p>
@@ -18,3 +18,6 @@ export function CrashFallback({ onRetry }: CrashFallbackProps) {
     </div>
   )
 }
+
+/** For an ErrorBoundary's `fallback`: "Réessayer" re-renders what crashed. Defined once, at module level. */
+export const renderCrashFallback = (reset: () => void) => <CrashFallback onRetry={reset} />

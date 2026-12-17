@@ -9,7 +9,7 @@ interface ConversationHeaderProps {
   correspondent: User
 }
 
-export function ConversationHeader({ titleId, correspondent }: ConversationHeaderProps) {
+export function ConversationHeader({ titleId, correspondent }: Readonly<ConversationHeaderProps>) {
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   // Opening a conversation moves focus to its title: on mobile the link that was

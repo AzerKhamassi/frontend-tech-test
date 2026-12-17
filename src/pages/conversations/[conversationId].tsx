@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { ConversationList } from '@/components/ConversationList/ConversationList'
 import { ConversationNotFound, ConversationView } from '@/components/ConversationView/ConversationView'
-import { CrashFallback } from '@/components/ErrorBoundary/CrashFallback'
+import { renderCrashFallback } from '@/components/ErrorBoundary/CrashFallback'
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary'
 import { MessagingLayout } from '@/components/MessagingLayout/MessagingLayout'
 import { parseRouteId } from '@/lib/parseRouteId'
@@ -20,7 +20,7 @@ export default function ConversationPage() {
       ) : (
         // A new key per conversation resets the view (draft, scroll) when switching.
         // A crash in the conversation leaves the list usable.
-        <ErrorBoundary key={conversationId} fallback={(reset) => <CrashFallback onRetry={reset} />}>
+        <ErrorBoundary key={conversationId} fallback={renderCrashFallback}>
           <ConversationView conversationId={conversationId} />
         </ErrorBoundary>
       )

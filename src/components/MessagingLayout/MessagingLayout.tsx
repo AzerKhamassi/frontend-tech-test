@@ -12,7 +12,7 @@ interface MessagingLayoutProps {
   activePane: 'list' | 'detail'
 }
 
-export function MessagingLayout({ list, detail, activePane }: MessagingLayoutProps) {
+export function MessagingLayout({ list, detail, activePane }: Readonly<MessagingLayoutProps>) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>

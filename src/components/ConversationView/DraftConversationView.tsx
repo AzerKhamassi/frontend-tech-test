@@ -25,7 +25,7 @@ interface DraftConversationViewProps {
  * A conversation that does not exist yet: it is created with its first
  * message. Leaving without writing leaves nothing behind.
  */
-export function DraftConversationView({ recipientId }: DraftConversationViewProps) {
+export function DraftConversationView({ recipientId }: Readonly<DraftConversationViewProps>) {
   const userId = useLoggedUserId()
   const router = useRouter()
   const users = useUsers()
@@ -40,7 +40,7 @@ export function DraftConversationView({ recipientId }: DraftConversationViewProp
     if (redirectTo !== null) void router.replace(`/conversations/${redirectTo}`)
   }, [redirectTo, router])
 
-  const failed = users.isError ? users : conversations.isError ? conversations : null
+  const failed = [users, conversations].find((query) => query.isError)
   if (failed) return <ErrorState error={failed.error} onRetry={() => failed.refetch()} retrying={failed.isFetching} />
   if (!users.data || !conversations.data || redirectTo !== null) return <ConversationSkeleton />
 

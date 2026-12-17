@@ -14,7 +14,7 @@ interface ConversationListItemProps {
   selected: boolean
 }
 
-export function ConversationListItem({ conversation, userId, selected }: ConversationListItemProps) {
+export function ConversationListItem({ conversation, userId, selected }: Readonly<ConversationListItemProps>) {
   const correspondent = getCorrespondent(conversation, userId)
   const { lastMessageTimestamp } = conversation
   const now = useNow()

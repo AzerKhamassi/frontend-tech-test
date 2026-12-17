@@ -13,7 +13,7 @@ interface EmptyStateProps {
   action?: ReactNode
 }
 
-export function EmptyState({ title, titleAs: Title = 'p', description, action }: EmptyStateProps) {
+export function EmptyState({ title, titleAs: Title = 'p', description, action }: Readonly<EmptyStateProps>) {
   return (
     <div className={styles.empty}>
       <Title className={styles.title}>{title}</Title>

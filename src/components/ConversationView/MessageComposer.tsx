@@ -16,7 +16,7 @@ interface MessageComposerProps {
   sendDisabled?: boolean
 }
 
-export function MessageComposer({ draftKey, recipientName, onSend, sendDisabled = false }: MessageComposerProps) {
+export function MessageComposer({ draftKey, recipientName, onSend, sendDisabled = false }: Readonly<MessageComposerProps>) {
   // Kept when switching conversations or reloading, until it is sent.
   const [draft, setDraft] = useSessionDraft(draftKey)
   const [sendFailed, setSendFailed] = useState(false)

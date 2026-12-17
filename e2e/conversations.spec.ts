@@ -88,8 +88,8 @@ test.describe('Conversation list', () => {
 })
 
 test.describe('Mobile navigation', () => {
-  test('shows one screen at a time, with a way back', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Mobile layout only')
+  // Runs in the mobile project only (see the @mobile tag in playwright.config.ts).
+  test('shows one screen at a time, with a way back @mobile', async ({ page }) => {
     await page.goto('/')
 
     await page.getByRole('link', { name: /Patrick/ }).click()

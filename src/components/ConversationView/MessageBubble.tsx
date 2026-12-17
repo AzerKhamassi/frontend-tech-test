@@ -12,7 +12,7 @@ interface MessageBubbleProps {
   showAuthor: boolean
 }
 
-export function MessageBubble({ message, mine, authorName, showAuthor }: MessageBubbleProps) {
+export function MessageBubble({ message, mine, authorName, showAuthor }: Readonly<MessageBubbleProps>) {
   const pending = isPendingMessage(message)
   const now = useNow()
 

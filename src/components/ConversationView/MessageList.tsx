@@ -19,7 +19,7 @@ interface MessageListProps {
   correspondent: User
 }
 
-export function MessageList({ conversationId, userId, correspondent }: MessageListProps) {
+export function MessageList({ conversationId, userId, correspondent }: Readonly<MessageListProps>) {
   const { data: messages, error, isError, isFetching, refetch } = useMessages(conversationId)
   const endRef = useRef<HTMLDivElement>(null)
   const wasNearBottom = useRef(true)

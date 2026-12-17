@@ -29,6 +29,7 @@ export function useMessages(conversationId: Conversation['id']) {
 export function usePrefetchMessages() {
   const queryClient = useQueryClient()
   return (conversationId: Conversation['id']) => {
-    void queryClient.prefetchQuery({ ...messagesQuery(conversationId), staleTime: 10_000 })
+    // A failed prefetch is harmless: opening the conversation fetches (and retries) anyway.
+    queryClient.query({ ...messagesQuery(conversationId), staleTime: 10_000 }).catch(() => undefined)
   }
 }

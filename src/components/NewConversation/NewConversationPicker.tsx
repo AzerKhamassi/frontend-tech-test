@@ -16,7 +16,7 @@ interface NewConversationPickerProps {
   onClose: () => void
 }
 
-export function NewConversationPicker({ titleId, onClose }: NewConversationPickerProps) {
+export function NewConversationPicker({ titleId, onClose }: Readonly<NewConversationPickerProps>) {
   const userId = useLoggedUserId()
   const router = useRouter()
   const users = useUsers()
@@ -39,7 +39,7 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
     .sort((a, b) => a.nickname.localeCompare(b.nickname, 'fr'))
 
   let content
-  const failed = users.isError ? users : conversations.isError ? conversations : null
+  const failed = [users, conversations].find((query) => query.isError)
   if (failed) {
     content = <ErrorState error={failed.error} onRetry={() => failed.refetch()} retrying={failed.isFetching} />
   } else if (!users.data || !conversations.data) {

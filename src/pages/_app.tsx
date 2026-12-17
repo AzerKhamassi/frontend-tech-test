@@ -8,7 +8,11 @@ import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary'
 import { createQueryClient } from '@/lib/queryClient'
 import '@/styles/globals.css'
 
-export default function App({ Component, pageProps }: AppProps) {
+/** Last resort: the whole page crashed, so "Réessayer" reloads it. */
+const reloadPage = () => window.location.reload()
+const renderPageCrash = () => <CrashFallback onRetry={reloadPage} />
+
+export default function App({ Component, pageProps }: Readonly<AppProps>) {
   // One client per browser session, never shared between server requests.
   const [queryClient] = useState(createQueryClient)
   const router = useRouter()
@@ -24,7 +28,7 @@ export default function App({ Component, pageProps }: AppProps) {
         />
       </Head>
       {/* Last safety net. A new key per URL lets the user navigate away from a crash. */}
-      <ErrorBoundary key={router.asPath} fallback={() => <CrashFallback onRetry={() => window.location.reload()} />}>
+      <ErrorBoundary key={router.asPath} fallback={renderPageCrash}>
         <Component {...pageProps} />
       </ErrorBoundary>
     </QueryClientProvider>

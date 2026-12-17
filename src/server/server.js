@@ -40,6 +40,7 @@ server.use(createConversationsMiddleware(router.db))
 server.use(router)
 
 server.listen(PORT, () => {
-  const mode = [unstable && 'unstable', e2e && 'e2e'].filter(Boolean).join(', ')
-  console.log(`Mock API running on http://localhost:${PORT}${mode ? ` (${mode} mode)` : ''}`)
+  const modes = [unstable && 'unstable', e2e && 'e2e'].filter(Boolean)
+  const suffix = modes.length > 0 ? ' (' + modes.join(', ') + ' mode)' : ''
+  console.log(`Mock API running on http://localhost:${PORT}${suffix}`)
 })
