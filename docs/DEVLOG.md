@@ -358,14 +358,14 @@ Checked: 12 new tests (helper, list search, axe with no results). All 144 pass, 
 - One shared clock (`useNow`, built on `useSyncExternalStore`) ticks every 30 s for the whole page, instead of one timer per date. It stops when nothing shows a date.
 - `<time>` keeps the exact date in `dateTime` and in the tooltip.
 
-### End-to-end tests with Playwright (`77261ef`)
+### End-to-end tests with Playwright (`665956a`)
 - 29 tests run on desktop and mobile (Pixel 7). They use the **production build** against the mock API.
 - **Isolated by design**: their own ports (3100 and 3105) and build folder (`.next-e2e`, via `NEXT_DIST_DIR`), so they can run next to a developer's `npm run dev` without reloading it (checked: `.next` was untouched).
 - The mock API has an `--e2e` mode: an in-memory copy of `db.json`, reset before each test through `POST /__e2e/reset`. Tests are independent and never write to the repository.
 - Server failures are simulated with Playwright's network interception. axe runs on every page, and unlike jsdom a real browser computes colour contrast.
 - **Found and fixed**: on mobile, the "not found" screen had no heading at all (the "Messages" heading is in the hidden list). Page-level empty states now render their title as a heading.
 
-### CI on pull requests (`0ec0d71`)
+### CI on pull requests (`a9bbb04`)
 - `.github/workflows/ci.yml` runs on pull requests to `main` and on `main`, as three parallel jobs: checks (lint, typecheck, unit tests), production build, end-to-end tests. The Playwright report is uploaded when they fail.
 - A newer push cancels the run in progress, and the workflow token is read-only.
 - Blocking merges until CI is green is a repository setting (branch protection), documented in the README.

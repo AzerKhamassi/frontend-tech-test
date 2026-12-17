@@ -111,14 +111,14 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Performance
 
-- Pages are prerendered as static HTML. Each page adds only 0.5 to 2 kB of JS on top of the shared framework (132 to 138 kB first load).
+- Pages are prerendered as static HTML. Each page adds only 0.5 to 2 kB of JS on top of the shared framework (148 to 154 kB first load).
 - **Messages are prefetched on hover or focus**, so a conversation usually opens instantly.
 - Requests are deduplicated and cached. Polling stops in background tabs, and nothing re-renders when nothing changed.
 - `next/image` for the logo, system fonts (no web font to download), skeletons instead of layout jumps.
 
 ## Tests
 
-157 unit and component tests (Jest), and 37 end-to-end tests (Playwright):
+164 unit and component tests (Jest), and 33 end-to-end tests (Playwright):
 - **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
 - **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
 - **Mock server rules**, against an in-memory database.
