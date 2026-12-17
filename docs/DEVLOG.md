@@ -343,3 +343,29 @@ Also: a few files had been saved with Windows line endings. A `.gitattributes` n
 - **Not done on purpose, search inside a conversation**: in a real app messages are paginated, so a correct search must run on the server. A client-side search would silently miss older messages. Listed in the README's next steps.
 
 Checked: 12 new tests (helper, list search, axe with no results). All 144 pass, and typecheck and lint are clean. In the browser on the dev server, on desktop and mobile: matching, no results, and the clear button.
+
+---
+
+## Step 7: Unsent drafts, relative dates, end-to-end tests and CI
+
+### Unsent messages are kept (`e77ca0d`)
+- What you type is kept per conversation (and per draft conversation) when you switch away or reload, and forgotten once sent.
+- `sessionStorage`, not `localStorage`: a draft is private, stays in this tab and disappears with it, which matters on shared computers.
+- If the browser refuses storage (private mode, quota), the draft simply lives in memory as before (tested).
+
+### Relative dates (`8337752`)
+- "À l'instant" under a minute and "il y a 5 min" under an hour, in the list and under messages. Older dates are unchanged. A date slightly in the future, from a clock difference with the server, counts as "just now".
+- One shared clock (`useNow`, built on `useSyncExternalStore`) ticks every 30 s for the whole page, instead of one timer per date. It stops when nothing shows a date.
+- `<time>` keeps the exact date in `dateTime` and in the tooltip.
+
+### End-to-end tests with Playwright (`77261ef`)
+- 29 tests run on desktop and mobile (Pixel 7). They use the **production build** against the mock API.
+- **Isolated by design**: their own ports (3100 and 3105) and build folder (`.next-e2e`, via `NEXT_DIST_DIR`), so they can run next to a developer's `npm run dev` without reloading it (checked: `.next` was untouched).
+- The mock API has an `--e2e` mode: an in-memory copy of `db.json`, reset before each test through `POST /__e2e/reset`. Tests are independent and never write to the repository.
+- Server failures are simulated with Playwright's network interception. axe runs on every page, and unlike jsdom a real browser computes colour contrast.
+- **Found and fixed**: on mobile, the "not found" screen had no heading at all (the "Messages" heading is in the hidden list). Page-level empty states now render their title as a heading.
+
+### CI on pull requests (`0ec0d71`)
+- `.github/workflows/ci.yml` runs on pull requests to `main` and on `main`, as three parallel jobs: checks (lint, typecheck, unit tests), production build, end-to-end tests. The Playwright report is uploaded when they fail.
+- A newer push cancels the run in progress, and the workflow token is read-only.
+- Blocking merges until CI is green is a repository setting (branch protection), documented in the README.

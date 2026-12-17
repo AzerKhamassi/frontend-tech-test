@@ -2,7 +2,7 @@
 
 A responsive messaging interface: list your conversations, read them, send messages and start new conversations. It is built to keep working when the server does not.
 
-**Stack:** Next.js 15 (Pages Router), React 19, TypeScript (strict), TanStack Query 5, zod, CSS Modules. It is tested with Jest, Testing Library and axe.
+**Stack:** Next.js 15 (Pages Router), React 19, TypeScript (strict), TanStack Query 5, zod, CSS Modules. It is tested with Jest, Testing Library, Playwright and axe.
 
 > The exercise statement is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md). Each step is detailed, with its reasoning, in [docs/DEVLOG.md](docs/DEVLOG.md).
 
@@ -22,10 +22,11 @@ npm run dev            # app on http://localhost:3000
 |---|---|
 | `npm run start-server:unstable` | Mock API that fails 30% of requests (503) and adds up to 1.5 s of latency, to see Bonus 2 at work. Tune it with `API_FAILURE_RATE` and `API_MAX_DELAY_MS` |
 | `npm test` | Unit, component, server and accessibility tests |
+| `npm run test:e2e` | End-to-end tests in a real browser (desktop and mobile). They build and start the app and the API on their own ports, so they can run next to `npm run dev`. First time: `npx playwright install chromium` |
 | `npm run lint` / `npm run typecheck` | ESLint and `tsc --noEmit` |
 | `npm run build && npm start` | Production build |
 
-The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`). CI runs lint, typecheck and tests on every push.
+The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`).
 
 ---
 
@@ -34,6 +35,8 @@ The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`). CI runs 
 - **Conversations**: list sorted by latest activity, showing the *other* participant (the logged user can be sender or recipient). **Search by name**, ignoring case and accents.
 - **Conversation**: messages grouped by day; my messages on the right, theirs on the left; scroll follows new messages unless you scrolled up. New messages arrive by polling every 10 s, while the tab is visible.
 - **Sending**: shown instantly (optimistic), confirmed by the server, rolled back on failure with **the text given back** to the user. Enter sends, Shift+Enter adds a line.
+- **Unsent messages are kept** per conversation when you switch or reload, for the session only (`sessionStorage`: private, gone with the tab).
+- **Relative dates** for recent activity ("À l'instant", "il y a 5 min"), kept up to date by one shared clock; the exact date stays on hover and for screen readers.
 - **Responsive**: two panes on desktop; one screen at a time with a back button on mobile.
 - **Bonus 1, new conversations**: a dialog with user search opens a draft. The conversation is only created **with its first message**, so leaving without writing leaves nothing behind. Someone you already talk to opens that conversation instead, so duplicates are impossible.
 - **Bonus 2, a shaky server**: every failure has a graceful answer (see below), and there is an unstable server mode to demonstrate it.
@@ -101,7 +104,8 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 - Focus moves to the conversation title when it opens (on mobile the clicked link disappears). The history is keyboard-scrollable, and focus is visible everywhere.
 - Loading skeletons are hidden from assistive technologies, which hear a single status message instead. Errors use `role="alert"`.
 - `prefers-reduced-motion` is respected, and touch targets are at least 44 px.
-- **axe runs in the test suite** on every screen and state.
+- Colours meet WCAG AA contrast (4.5:1 for text).
+- **axe runs in the test suite** on every screen and state, and again in a real browser, where it also checks colour contrast.
 
 ## Performance
 
@@ -112,11 +116,18 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Tests
 
-144 tests, run in CI:
+157 unit and component tests (Jest), and 37 end-to-end tests (Playwright):
 - **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
 - **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
 - **Mock server rules**, against an in-memory database.
 - **Accessibility** with axe.
+- **End-to-end**, on desktop and mobile: the production build against the mock API in a real browser. Reading and sending, a server failure and its retry, a refused message, drafts, search, starting a conversation, mobile navigation, and axe on every page. The API runs in an `--e2e` mode, with an in-memory database reset before each test, so `db.json` is never modified.
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request to `main`, and on `main` once merged. Three parallel jobs: lint, typecheck and unit tests; the production build; the end-to-end tests (the Playwright report is attached when they fail). A new push to a pull request cancels the run in progress.
+
+To **block merging until CI passes**, protect `main` in the repository settings: *Settings → Branches → Add branch protection rule* (or *Rules → Rulesets*) for `main`, with "Require a pull request before merging" and "Require status checks to pass", selecting the three jobs.
 
 ---
 
@@ -126,7 +137,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 - **Real time**: WebSockets or SSE instead of polling.
 - **Search inside a conversation**: left out on purpose. Messages would be paginated in a real app, so a correct search has to run on the server (which this mock API cannot do); searching only the loaded messages would silently miss older ones. The browser's Ctrl+F covers what is on screen.
 - **Scale**: paginate messages (with list virtualization) and conversations. Replace `GET /users` with a paginated search endpoint for the new-conversation dialog.
-- **End-to-end tests** with Playwright against the mock server, Lighthouse CI, visual regression.
+- **More automated checks**: Lighthouse CI for performance budgets, visual regression tests.
 - **Observability**: plug `reportError` into an error tracker, and add web-vitals reporting.
 - **i18n**: move the French copy to message catalogs if more locales are needed.
 
