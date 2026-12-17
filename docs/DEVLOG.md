@@ -369,3 +369,18 @@ Checked: 12 new tests (helper, list search, axe with no results). All 144 pass, 
 - `.github/workflows/ci.yml` runs on pull requests to `main` and on `main`, as three parallel jobs: checks (lint, typecheck, unit tests), production build, end-to-end tests. The Playwright report is uploaded when they fail.
 - A newer push cancels the run in progress, and the workflow token is read-only.
 - Blocking merges until CI is green is a repository setting (branch protection), documented in the README.
+
+---
+
+## Step 8: Final review before submission
+
+- **Every check, together**: lint, typecheck, 157 unit tests, 29 end-to-end tests and the production build. CI's first job was also rehearsed in a **fresh clone** (`npm ci`, lint, typecheck, tests).
+- **Security audit**: the installed Next.js was 15.2.2, which has many published advisories, several critical (remote code execution in the image optimiser, a middleware authorization bypass). Upgraded:
+  - `next` to 15.5.31, the latest 15.x, which fixes all of them without a major upgrade
+  - `sharp` to 0.35 (libvips advisories)
+  - `zod` to 4, the only patched line. Two type signatures changed, and the behaviour is unchanged: tests still prove that tokens are stripped and invalid items dropped.
+  - an `overrides` entry moves the PostCSS that Next pins (8.4.31) to a patched 8.x
+  - Result: `npm audit --omit=dev` finds **0 vulnerabilities**. The rest is in development tooling (Jest and ESLint dependencies), which never ships and only matches the project's own files.
+- **`next-env.d.ts` is no longer committed**: Next 15.5 writes the build folder's path into it, which would break a fresh clone. `npm run typecheck` now generates it with `next typegen`, as Next recommends.
+- **Code review pass**: no TODO, `console.log`, `any` or ts-ignore. Two helpers were exported for no reason and are now private. `engines` now says Node ≥ 20.9 (Node 18 is end-of-life; `.nvmrc` pins 22).
+- **Docs**: README numbers and claims re-checked against the code (page sizes, scripts, architecture, test counts).

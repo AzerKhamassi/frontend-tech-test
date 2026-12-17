@@ -9,7 +9,7 @@ function colorFor(name: string): string {
   return COLORS[Math.abs(hash) % COLORS.length]
 }
 
-export function getInitial(name: string): string {
+function getInitial(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? '?'
 }
 

@@ -23,7 +23,7 @@ npm run dev            # app on http://localhost:3000
 | `npm run start-server:unstable` | Mock API that fails 30% of requests (503) and adds up to 1.5 s of latency, to see Bonus 2 at work. Tune it with `API_FAILURE_RATE` and `API_MAX_DELAY_MS` |
 | `npm test` | Unit, component, server and accessibility tests |
 | `npm run test:e2e` | End-to-end tests in a real browser (desktop and mobile). They build and start the app and the API on their own ports, so they can run next to `npm run dev`. First time: `npx playwright install chromium` |
-| `npm run lint` / `npm run typecheck` | ESLint and `tsc --noEmit` |
+| `npm run lint` / `npm run typecheck` | ESLint, and `tsc --noEmit` after generating Next's route types (`next typegen`) |
 | `npm run build && npm start` | Production build |
 
 The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`).
@@ -50,7 +50,7 @@ The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`).
 src/
 ├── api/          fetch client (timeout, typed errors) + zod schemas + one module per resource
 ├── domain/       pure business rules: correspondent, sorting, message validation, dates
-├── hooks/        React Query hooks: queries, optimistic mutations, prefetch, online status
+├── hooks/        React Query hooks (queries, optimistic mutations, prefetch), online status, drafts, clock
 ├── components/   UI, one folder per component (+ its CSS Module and tests)
 ├── pages/        routes: /, /conversations/[conversationId], /conversations/new?with=<userId>, 404
 ├── lib/          query client config, cache keys, route param parsing, error reporting
@@ -84,7 +84,8 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 - **URLs**: route ids are strictly validated (`/conversations/abc` shows "not found" without any request). A conversation that is not the user's is never shown and its messages are never requested.
 - **Network**: 10 s timeout, cancellation on unmount, and typed errors (`network`, `timeout`, `http`, `invalid-response`). Only failures that can succeed later are retried.
 - **Server** (mock): it validates too, and answers `400` to a conversation with oneself, a duplicate, an unknown user, an empty message or an author outside the conversation.
-- **HTTP headers**: a Content Security Policy in production, plus `nosniff`, `frame-ancestors 'none'`, a referrer policy and a permissions policy.
+- **HTTP headers**: a Content Security Policy in production (no inline script allowed), plus `nosniff`, `frame-ancestors 'none'`, HSTS, a referrer policy and a permissions policy.
+- **Dependencies**: `npm audit --omit=dev` reports no known vulnerability. The remaining advisories are in development tools only (Jest's and ESLint's file-matching libraries) and never ship.
 
 ## When the server fails (Bonus 2)
 
@@ -109,7 +110,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Performance
 
-- Pages are prerendered as static HTML. Each page adds only 0.5 to 4 kB of JS on top of the shared framework (about 131 kB first load).
+- Pages are prerendered as static HTML. Each page adds only 0.5 to 2 kB of JS on top of the shared framework (132 to 138 kB first load).
 - **Messages are prefetched on hover or focus**, so a conversation usually opens instantly.
 - Requests are deduplicated and cached. Polling stops in background tabs, and nothing re-renders when nothing changed.
 - `next/image` for the logo, system fonts (no web font to download), skeletons instead of layout jumps.
