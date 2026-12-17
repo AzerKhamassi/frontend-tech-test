@@ -1,4 +1,4 @@
-import type { ZodType, ZodTypeDef } from 'zod'
+import type { ZodType } from 'zod'
 import { API_BASE_URL, API_TIMEOUT_MS } from '@/config/env'
 
 export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'invalid-response'
@@ -35,7 +35,7 @@ interface RequestOptions<T> {
   method?: HttpMethod
   body?: unknown
   /** Every response is validated: the UI never receives unchecked data. */
-  schema: ZodType<T, ZodTypeDef, unknown>
+  schema: ZodType<T>
   signal?: AbortSignal
   timeoutMs?: number
 }

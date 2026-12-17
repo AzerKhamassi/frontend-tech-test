@@ -36,7 +36,7 @@ export const createdResourceSchema = z.object({ id: idSchema })
  * Validates a list item by item and drops the invalid ones,
  * so one corrupt record does not break the whole screen.
  */
-export function listOf<T extends z.ZodTypeAny>(item: T) {
+export function listOf<T extends z.ZodType>(item: T) {
   return z.array(z.unknown()).transform((items) =>
     items.flatMap((raw) => {
       const result = item.safeParse(raw)
