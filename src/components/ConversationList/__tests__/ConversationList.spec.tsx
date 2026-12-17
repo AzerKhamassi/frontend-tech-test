@@ -3,12 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { getConversations } from '@/api/conversations'
 import { getMessages } from '@/api/messages'
 import { ApiError } from '@/api/httpClient'
-import { conversations } from '@/test/fixtures'
+import { getUsers } from '@/api/users'
+import { conversations, users } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { ConversationList } from '../ConversationList'
 
 jest.mock('@/api/conversations')
 jest.mock('@/api/messages')
+// The list holds the demo user switcher, which needs the router and the users.
+jest.mock('next/router', () => ({ useRouter: () => ({ pathname: '/', push: jest.fn() }) }))
+jest.mock('@/api/users')
+beforeEach(() => jest.mocked(getUsers).mockResolvedValue(users))
 const getConversationsMock = jest.mocked(getConversations)
 
 describe('ConversationList', () => {
@@ -25,7 +30,8 @@ describe('ConversationList', () => {
       expect.stringContaining('Jeremie'),
       expect.stringContaining('Patrick'),
     ])
-    expect(screen.queryByText('Thibaut')).not.toBeInTheDocument()
+    // (The demo user switcher shows it; the conversation list never does.)
+    expect(within(screen.getByRole('navigation', { name: 'Conversations' })).queryByText('Thibaut')).not.toBeInTheDocument()
     expect(getConversationsMock).toHaveBeenCalledWith(1, expect.any(AbortSignal))
   })
 

@@ -76,7 +76,7 @@ export function DraftConversationView({ recipientId }: Readonly<DraftConversatio
         )}
       </div>
       <MessageComposer
-        draftKey={`new-conversation-${recipient.id}`}
+        draftKey={`user-${userId}:new-conversation-${recipient.id}`}
         recipientName={recipient.nickname}
         onSend={send}
         sendDisabled={start.isPending}

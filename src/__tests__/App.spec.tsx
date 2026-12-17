@@ -1,10 +1,15 @@
 import { screen } from '@testing-library/react'
 import { getConversations } from '@/api/conversations'
 import ConversationsPage from '@/pages/index'
-import { conversations } from '@/test/fixtures'
+import { getUsers } from '@/api/users'
+import { conversations, users } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 jest.mock('@/api/conversations')
+// The list holds the demo user switcher, which needs the router and the users.
+jest.mock('next/router', () => ({ useRouter: () => ({ pathname: '/', push: jest.fn() }) }))
+jest.mock('@/api/users')
+beforeEach(() => jest.mocked(getUsers).mockResolvedValue(users))
 jest.mocked(getConversations).mockResolvedValue(conversations)
 
 describe('Conversations page', () => {

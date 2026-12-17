@@ -44,7 +44,7 @@ export function ConversationView({ conversationId }: Readonly<ConversationViewPr
       <MessageList conversationId={conversationId} userId={userId} correspondent={correspondent} />
       <MessageComposer
         key={conversationId}
-        draftKey={`conversation-${conversationId}`}
+        draftKey={`user-${userId}:conversation-${conversationId}`}
         recipientName={correspondent.nickname}
         onSend={send}
       />

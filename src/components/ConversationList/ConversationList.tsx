@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { NewConversationButton } from '@/components/NewConversation/NewConversationButton'
 import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import { StaleDataNotice } from '@/components/StaleDataNotice/StaleDataNotice'
+import { UserSwitcher } from '@/components/UserSwitcher/UserSwitcher'
 import { ConversationListItem } from './ConversationListItem'
 import styles from './ConversationList.module.css'
 
@@ -45,6 +46,7 @@ export function ConversationList({ selectedId }: Readonly<ConversationListProps>
         </h1>
         <NewConversationButton />
       </div>
+      <UserSwitcher />
       {conversations && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}
       {content}
     </section>

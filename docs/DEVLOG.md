@@ -398,3 +398,10 @@ SonarQube for IDE flagged an inline component in `_app.tsx`, so the whole projec
   - the mobile-only end-to-end test is tagged `@mobile` and excluded from the desktop project, instead of being skipped
 - **Kept on purpose**: the `UnixSeconds` type alias ("redundant type alias"). It documents that API timestamps are in seconds, which is easy to get wrong.
 - 0 other findings. All 157 unit tests and 29 end-to-end tests pass.
+
+### Demo user switcher
+The exercise has no login: the starter's `getLoggedUserId` returns 1 (Thibaut), and its comment invites better user management. To try the app from both sides of a conversation, a "Connecté en tant que (démo)" menu now sits above the conversation list.
+- **Store**: `src/lib/loggedUser.ts` keeps the chosen id in `localStorage` (only when it is not the default), notifies the tab and other tabs, and ignores a corrupted value. `useLoggedUserId` reads it with `useSyncExternalStore`; the prerendered HTML uses the default user, and the choice applies right after hydration. All data is fetched in the browser, so nothing is shown for the wrong user.
+- **Behaviour**: switching from a conversation goes back to the list, since that conversation may not be the new user's. Query keys already include the user id, so each user's data is cached separately and nothing needs clearing. Unsent drafts are keyed by user, so Jeremie never sees what Thibaut was typing.
+- **Clearly a demo**: a "démo" badge, and the README says real authentication would replace the hook and remove the switcher. Components did not change.
+- **Tests**: 7 unit tests (default user, alphabetical list, switching shows the other side, back to the list, remembered, reset, corrupted value, drafts per user). 2 end-to-end tests: Thibaut writes, Jeremie reads and answers, Thibaut sees the answer; the choice survives a reload. 164 unit and 33 end-to-end tests pass.

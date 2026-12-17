@@ -33,6 +33,7 @@ The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`).
 ## What's included
 
 - **Conversations**: list sorted by latest activity, showing the *other* participant (the logged user can be sender or recipient). **Search by name**, ignoring case and accents.
+- **Demo user switcher**: there is no login, so a "Connecté en tant que (démo)" menu above the list picks who the app acts as (Thibaut, the starter's user, by default). It lets you try both sides of a conversation: write as Thibaut, switch to Jeremie, answer. The choice is remembered in `localStorage` and unsent drafts are kept per user.
 - **Conversation**: messages grouped by day; my messages on the right, theirs on the left; scroll follows new messages unless you scrolled up. New messages arrive by polling every 10 s, while the tab is visible.
 - **Sending**: shown instantly (optimistic), confirmed by the server, rolled back on failure with **the text given back** to the user. Enter sends, Shift+Enter adds a line.
 - **Unsent messages are kept** per conversation when you switch or reload, for the session only (`sessionStorage`: private, gone with the tab).
@@ -134,7 +135,7 @@ To **block merging until CI passes**, protect `main` in the repository settings:
 
 ## Limitations and next steps
 
-- **Authentication**: the logged user is hard-coded (`useLoggedUserId`) and the API is not authenticated. A real session would replace that one hook.
+- **Authentication**: there is none. The logged user is the starter's user, or the one picked with the demo switcher (`src/lib/loggedUser.ts`), and the API is not authenticated: any caller can read any conversation. Components only use the `useLoggedUserId` hook, so a real session would replace that hook and remove the switcher, and the API would take the user from the session instead of the URL.
 - **Real time**: WebSockets or SSE instead of polling.
 - **Search inside a conversation**: left out on purpose. Messages would be paginated in a real app, so a correct search has to run on the server (which this mock API cannot do); searching only the loaded messages would silently miss older ones. The browser's Ctrl+F covers what is on screen.
 - **Scale**: paginate messages (with list virtualization) and conversations. Replace `GET /users` with a paginated search endpoint for the new-conversation dialog.

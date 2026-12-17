@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { getConversations } from '@/api/conversations'
 import { ApiError } from '@/api/httpClient'
 import { getMessages, sendMessage } from '@/api/messages'
 import { MAX_MESSAGE_LENGTH } from '@/domain/message'
+import { setLoggedUserId } from '@/lib/loggedUser'
 import { conversations, messages } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import type { Message } from '@/types/message'
@@ -249,5 +250,19 @@ describe('Unsent messages', () => {
 
     expect(screen.getByRole('textbox', { name: 'Message à Jeremie' })).toHaveValue('Bonjour')
     setItem.mockRestore()
+  })
+})
+
+describe('Unsent messages and the demo user switcher', () => {
+  it('keeps drafts separate for each user', async () => {
+    const { unmount } = renderWithProviders(<ConversationView conversationId={1} />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Message à Jeremie' }), 'Écrit par Thibaut')
+    unmount()
+
+    // Jeremie (2) opens the same conversation: Thibaut's draft is not his.
+    act(() => setLoggedUserId(2))
+    renderWithProviders(<ConversationView conversationId={1} />)
+
+    expect(await screen.findByRole('textbox', { name: 'Message à Thibaut' })).toHaveValue('')
   })
 })
