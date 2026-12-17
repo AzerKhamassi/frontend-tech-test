@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Avatar } from '@/components/Avatar/Avatar'
 import type { User } from '@/types/user'
@@ -9,6 +10,14 @@ interface ConversationHeaderProps {
 }
 
 export function ConversationHeader({ titleId, correspondent }: ConversationHeaderProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  // Opening a conversation moves focus to its title: on mobile the link that was
+  // clicked disappears with the list, and screen readers learn where they are.
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true })
+  }, [])
+
   return (
     <header className={styles.header}>
       {/* Mobile only: on desktop the list is already visible next to the conversation. */}
@@ -18,7 +27,7 @@ export function ConversationHeader({ titleId, correspondent }: ConversationHeade
         </svg>
       </Link>
       <Avatar name={correspondent.nickname} />
-      <h2 id={titleId} className={styles.title}>
+      <h2 id={titleId} ref={titleRef} className={styles.title} tabIndex={-1}>
         {correspondent.nickname}
       </h2>
     </header>

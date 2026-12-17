@@ -1,12 +1,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { getConversations } from '@/api/conversations'
+import { getMessages } from '@/api/messages'
 import { ApiError } from '@/api/httpClient'
 import { conversations } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { ConversationList } from '../ConversationList'
 
 jest.mock('@/api/conversations')
+jest.mock('@/api/messages')
 const getConversationsMock = jest.mocked(getConversations)
 
 describe('ConversationList', () => {
@@ -82,5 +84,21 @@ describe('ConversationList after a failed refresh', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent("Impossible d'actualiser pour le moment")
     expect(screen.getAllByRole('link')).toHaveLength(3)
+  })
+})
+
+describe('Prefetching', () => {
+  it('starts loading the messages when a conversation is hovered or focused', async () => {
+    getConversationsMock.mockResolvedValue(conversations)
+    const getMessagesMock = jest.mocked(getMessages).mockResolvedValue([])
+    renderWithProviders(<ConversationList />)
+
+    await userEvent.hover(await screen.findByRole('link', { name: /Jeremie/ }))
+    expect(getMessagesMock).toHaveBeenCalledWith(1, expect.any(AbortSignal))
+
+    // Already fresh: hovering again does not fetch twice.
+    await userEvent.unhover(screen.getByRole('link', { name: /Jeremie/ }))
+    await userEvent.hover(screen.getByRole('link', { name: /Jeremie/ }))
+    expect(getMessagesMock).toHaveBeenCalledTimes(1)
   })
 })

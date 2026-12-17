@@ -32,6 +32,7 @@
 
 .title {
   overflow: hidden;
+  border-radius: var(--radius-sm);
   font-size: 1.125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -44,6 +45,10 @@
 }
 
 /* Messages */
+.messages:focus-visible {
+  outline-offset: -3px;
+}
+
 .messages {
   flex: 1;
   min-height: 0;

@@ -276,3 +276,29 @@ After a page reload, the list shows the old date again, because the mock API nev
 
 ### Lesson for testing
 Running a second `next dev`, a `next build` or a `.env.local` next to a running dev server reloads its pages: they share `.next`, and Next.js reloads when env files change. Manual checks should reuse the running dev server.
+
+---
+
+## Step 6: Accessibility, performance, security headers and the final README
+
+### Accessibility
+- **axe in the test suite** (`jest-axe`, `src/__tests__/accessibility.spec.tsx`): the list, a conversation, the loading skeletons, the dialog, an error and the 404 page. No violations. Colour contrast can't be computed in jsdom; it was checked by hand when the colour tokens were chosen.
+- **Focus moves to the conversation title** when a conversation opens. On mobile the link you clicked disappears with the list, so focus would otherwise fall back to the top of the page; screen readers now announce where you are. Programmatic focus does not show a focus ring after a mouse click.
+- **The message history is focusable** (`tabIndex=0`), so keyboard users can scroll it with the arrow keys. It comes right before the input in the tab order.
+- `<html lang="fr">` comes from the Next.js `i18n` config (French only).
+
+### Performance
+- **Messages are prefetched on hover or focus** of a conversation. One shared `queryOptions` is used by the query and the prefetch, so they can't drift apart; data that is already fresh is not fetched again (tested).
+- Build (unchanged): about 132 kB first load for the list, 135 kB for a conversation, all pages static.
+
+### Security and production config
+- HTTP headers on every route: a **Content Security Policy** in production (scripts only from the site, network only to the site and the API, no framing), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS.
+- `poweredByHeader: false`. Lint is no longer repeated during `next build`; it runs as its own CI step.
+
+### Docs
+- New `README.md`: quick start, scripts, features, architecture, key decisions with their reasons, safety guards, failure handling, accessibility, performance, tests, limitations and next steps.
+- The exercise statement moved to `docs/INSTRUCTIONS.md`, with its links fixed.
+
+### Checked
+- Tests, typecheck and lint pass.
+- The production build was made and run **in a separate copy of the project**, so the dev server that was running was not disturbed. In the browser: the headers are present, data loads from the API under the CSP with no console error, `lang="fr"` is set, and focus lands on the title when a conversation opens.

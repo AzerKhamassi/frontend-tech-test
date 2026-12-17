@@ -186,3 +186,22 @@ describe('Sending a message', () => {
     expect(document.querySelector('img[src="x"]')).toBeNull()
   })
 })
+
+describe('Keyboard and screen reader support', () => {
+  it('moves focus to the conversation title when it opens', async () => {
+    renderWithProviders(<ConversationView conversationId={1} />)
+
+    expect(await screen.findByRole('heading', { name: 'Jeremie' })).toHaveFocus()
+  })
+
+  it('lets keyboard users reach the message history to scroll it', async () => {
+    renderWithProviders(<ConversationView conversationId={1} />)
+    await screen.findByText('Oui, venez à 19h !')
+
+    await userEvent.tab()
+
+    expect(log()).toHaveFocus()
+    await userEvent.tab()
+    expect(input()).toHaveFocus()
+  })
+})

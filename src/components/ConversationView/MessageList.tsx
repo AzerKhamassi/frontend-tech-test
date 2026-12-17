@@ -76,6 +76,8 @@ export function MessageList({ conversationId, userId, correspondent }: MessageLi
       className={styles.messages}
       role="log"
       aria-label={`Messages avec ${correspondent.nickname}`}
+      // Focusable so keyboard users can scroll through the history.
+      tabIndex={0}
       onScroll={handleScroll}
     >
       {messages && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}

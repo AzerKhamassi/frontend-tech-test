@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Avatar } from '@/components/Avatar/Avatar'
 import { getCorrespondent } from '@/domain/conversation'
 import { formatConversationDate, formatLongDateTime, toIsoString } from '@/domain/date'
+import { usePrefetchMessages } from '@/hooks/useMessages'
 import type { Conversation } from '@/types/conversation'
 import type { User } from '@/types/user'
 import styles from './ConversationList.module.css'
@@ -15,6 +16,8 @@ interface ConversationListItemProps {
 export function ConversationListItem({ conversation, userId, selected }: ConversationListItemProps) {
   const correspondent = getCorrespondent(conversation, userId)
   const { lastMessageTimestamp } = conversation
+  const prefetchMessages = usePrefetchMessages()
+  const prefetch = () => prefetchMessages(conversation.id)
 
   return (
     <li>
@@ -22,6 +25,9 @@ export function ConversationListItem({ conversation, userId, selected }: Convers
         href={`/conversations/${conversation.id}`}
         className={styles.item}
         aria-current={selected ? 'page' : undefined}
+        // Intent to open: start loading the messages before the click.
+        onMouseEnter={prefetch}
+        onFocus={prefetch}
       >
         <Avatar name={correspondent.nickname} />
         <span className={styles.text}>

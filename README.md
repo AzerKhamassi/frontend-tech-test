@@ -1,71 +1,134 @@
-# Context :
+# leboncoin messaging: frontend technical test
 
-At leboncoin, our users can share messages about a transaction, or ask for informations about any products.
+A responsive messaging interface: list your conversations, read them, send messages and start new conversations. It is built to keep working when the server does not.
 
-Your job is to create the interface to consult those messages.
-The interface needs to work on both desktop & mobile devices.
+**Stack:** Next.js 15 (Pages Router), React 19, TypeScript (strict), TanStack Query 5, zod, CSS Modules. It is tested with Jest, Testing Library and axe.
 
-In addition to your code, a README explaining your thought process and your choices would be appreciated.
-
-# Exercise :
-
-- Display a list of all the conversations
-- Allow the user to select a conversation
-  - Inside the conversation, there is a list of all the messages between these two users.
-  - As a user, you can type and send new messages in this conversation
-
-**As your application can be used by millions of users, make sure to provide some robust safety guards.**
-
-### Sketches :
-
-Obvisouly, it is up to you to make something nice and pretty, you are free to design it the way you like. The sketches are here to give you an idea on how it should look.
-
-<details>
-  <summary>Click to see the sketches</summary>
-  
-Mobile list :
-
-![](./sketches/list-mobile.jpg)
-
-Desktop list :
-
-![](./sketches/list-desktop.jpg)
-
-Mobile conversation :
-
-![](./sketches/conv-mobile.jpg)
-
-Desktop conversation :
-
-![](./sketches/conv-desktop.jpg)
-
-</details>
-
-### API :
-
-You can find the API swagger file in `docs/api-swagger.yaml`.
-
-For a better readibility, you can view it on [https://leboncoin.tech/frontend-technical-test/](https://leboncoin.tech/frontend-technical-test/).
+> The exercise statement is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md). Each step is detailed, with its reasoning, in [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ---
 
-## Bonus 1 :
+## Quick start
 
-We provide some conversation samples, but can you improve the app so the user can now create new conversations ?
+Requires Node 22 (see `.nvmrc`).
 
-## Bonus 2 :
+```bash
+npm ci
+npm run start-server   # mock API on http://localhost:3005
+npm run dev            # app on http://localhost:3000
+```
 
-Our infrastructure is a bit shaky.. Sometimes the servers are crashing. “It’s not you, it’s me”, but maybe you can display something nice to warn the user and handle it gracefully.
+| Script | |
+|---|---|
+| `npm run start-server:unstable` | Mock API that fails 30% of requests (503) and adds up to 1.5 s of latency, to see Bonus 2 at work. Tune it with `API_FAILURE_RATE` and `API_MAX_DELAY_MS` |
+| `npm test` | Unit, component, server and accessibility tests |
+| `npm run lint` / `npm run typecheck` | ESLint and `tsc --noEmit` |
+| `npm run build && npm start` | Production build |
 
-## Do you want to make the app even better ?
+The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`). CI runs lint, typecheck and tests on every push.
 
-Feel free to make as many improvements as you like.
-We love creativity and technical challenges.
+---
 
-If you are out of ideas, here are some thoughts :
+## What's included
 
-- As we want to reach our users anywhere, we need to make sure the app is performing well. What can you do to make it really fast ?
+- **Conversations**: list sorted by latest activity, showing the *other* participant (the logged user can be sender or recipient).
+- **Conversation**: messages grouped by day; my messages on the right, theirs on the left; scroll follows new messages unless you scrolled up. New messages arrive by polling every 10 s, while the tab is visible.
+- **Sending**: shown instantly (optimistic), confirmed by the server, rolled back on failure with **the text given back** to the user. Enter sends, Shift+Enter adds a line.
+- **Responsive**: two panes on desktop; one screen at a time with a back button on mobile.
+- **Bonus 1, new conversations**: a dialog with user search. Someone you already talk to opens that conversation, so duplicates are impossible.
+- **Bonus 2, a shaky server**: every failure has a graceful answer (see below), and there is an unstable server mode to demonstrate it.
+- **Accessibility, performance, tests**: see the dedicated sections.
 
-- Our goal is to support everybody in the country, including people with disabilities. As a good citizen and a good developer, can you make sure the app is accessible for everyone ?
+---
 
-- We all love to relax after a hard day’s work. It would be a shame if we didn’t feel confident enough about the upcoming automatic deployment. Are you sure everything has been tested thoroughly ?
+## Architecture
+
+```
+src/
+├── api/          fetch client (timeout, typed errors) + zod schemas + one module per resource
+├── domain/       pure business rules: correspondent, sorting, message validation, dates
+├── hooks/        React Query hooks: queries, optimistic mutations, prefetch, online status
+├── components/   UI, one folder per component (+ its CSS Module and tests)
+├── pages/        routes: /, /conversations/[conversationId], 404
+├── lib/          query client config, cache keys, route param parsing, error reporting
+└── server/       mock API (json-server) and its middlewares
+```
+
+Data flows one way: **component → hook (React Query cache) → `api/` (fetch + validation) → server**. Components never call `fetch`, and nothing unvalidated reaches the UI.
+
+---
+
+## Key decisions
+
+| Decision | Why |
+|---|---|
+| **TanStack Query** for server state | Caching, deduplication, retries with backoff, refetch on focus and reconnect, and optimistic updates come built in, instead of being written by hand in `useEffect`. |
+| **zod validation of every response** | TypeScript types disappear at runtime, and this API is described as unreliable. Lists are validated item by item, so one bad record is dropped instead of breaking the page. User **tokens are stripped** from `/users` and never reach the client. |
+| **Optimistic sending, one message at a time per conversation** | Messages feel instant. Sending them in sequence keeps them in order: random latency once reordered them in testing. |
+| **Read-your-writes** for created conversations | A conversation you just created stays visible even if the server (a lagging replica, a cache) does not return it yet. This came from a real bug found in manual testing. |
+| **Native `<dialog>`** | Focus trapping, Escape to close and an inert background, for free. |
+| **CSS Modules + design tokens**, no UI library | Matches the starter, ships no extra runtime, and the colours were checked for contrast. |
+| **Pages Router kept** | It is the starter's choice. The data is client-side and per-user, so the App Router's server components would bring little here. |
+| **French UI, English code** | Matches the users and the app's `fr` locale. |
+| **Polling** rather than WebSockets | The mock API has no push channel. In production I would use WebSockets or SSE behind the same hooks. |
+
+---
+
+## Safety guards
+
+- **Input**: messages are trimmed, can't be empty, and are capped at 1000 characters, with the same rule in the form and before every request. The send button is disabled when invalid, and there is no double submit.
+- **Output**: no `dangerouslySetInnerHTML`. Messages are rendered as text, and an HTML injection test covers it.
+- **URLs**: route ids are strictly validated (`/conversations/abc` shows "not found" without any request). A conversation that is not the user's is never shown and its messages are never requested.
+- **Network**: 10 s timeout, cancellation on unmount, and typed errors (`network`, `timeout`, `http`, `invalid-response`). Only failures that can succeed later are retried.
+- **Server** (mock): it validates too, and answers `400` to a conversation with oneself, a duplicate, an unknown user, an empty message or an author outside the conversation.
+- **HTTP headers**: a Content Security Policy in production, plus `nosniff`, `frame-ancestors 'none'`, a referrer policy and a permissions policy.
+
+## When the server fails (Bonus 2)
+
+1. A read fails: it is **retried automatically** with exponential backoff. With 30% failures, the user rarely notices.
+2. Retries are exhausted: a friendly message ("Ce n'est pas vous, c'est nous") with a **Réessayer** button.
+3. A refresh fails while data is shown: **the data stays**, with a discreet "Impossible d'actualiser" notice.
+4. A send fails: the message is removed and **its text goes back into the input**.
+5. The connection drops: an **offline banner**. Requests and sends are paused and replayed on reconnect.
+6. A rendering bug: **error boundaries** keep the rest of the app usable and report the error (`lib/reportError.ts`, ready for Sentry).
+
+---
+
+## Accessibility
+
+- Semantic landmarks, one `h1`, a list of links, and `<time>` elements. The French `lang` attribute is set by Next.js.
+- The message history is a `role="log"` region, so new messages are announced. Each bubble is prefixed for screen readers ("Vous :" or "Jeremie :").
+- Focus moves to the conversation title when it opens (on mobile the clicked link disappears). The history is keyboard-scrollable, and focus is visible everywhere.
+- Loading skeletons are hidden from assistive technologies, which hear a single status message instead. Errors use `role="alert"`.
+- `prefers-reduced-motion` is respected, and touch targets are at least 44 px.
+- **axe runs in the test suite** on every screen and state.
+
+## Performance
+
+- Pages are prerendered as static HTML. Each page adds only 0.5 to 4 kB of JS on top of the shared framework (about 131 kB first load).
+- **Messages are prefetched on hover or focus**, so a conversation usually opens instantly.
+- Requests are deduplicated and cached. Polling stops in background tabs, and nothing re-renders when nothing changed.
+- `next/image` for the logo, system fonts (no web font to download), skeletons instead of layout jumps.
+
+## Tests
+
+124 tests, run in CI:
+- **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
+- **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
+- **Mock server rules**, against an in-memory database.
+- **Accessibility** with axe.
+
+---
+
+## Limitations and next steps
+
+- **Authentication**: the logged user is hard-coded (`useLoggedUserId`) and the API is not authenticated. A real session would replace that one hook.
+- **Real time**: WebSockets or SSE instead of polling.
+- **Scale**: paginate messages (with list virtualization) and conversations. Replace `GET /users` with a paginated search endpoint for the new-conversation dialog.
+- **End-to-end tests** with Playwright against the mock server, Lighthouse CI, visual regression.
+- **Observability**: plug `reportError` into an error tracker, and add web-vitals reporting.
+- **i18n**: move the French copy to message catalogs if more locales are needed.
+
+## Time spent
+
+_To be completed._
