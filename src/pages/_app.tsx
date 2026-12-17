@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AppProps } from 'next/app'
+import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { CrashFallback } from '@/components/ErrorBoundary/CrashFallback'
@@ -14,6 +15,14 @@ export default function App({ Component, pageProps }: AppProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <Head>
+        {/* Default for every page; a page can replace it with the same key. */}
+        <meta
+          key="description"
+          name="description"
+          content="Messagerie leboncoin : échangez avec les autres utilisateurs à propos de leurs annonces."
+        />
+      </Head>
       {/* Last safety net. A new key per URL lets the user navigate away from a crash. */}
       <ErrorBoundary key={router.asPath} fallback={() => <CrashFallback onRetry={() => window.location.reload()} />}>
         <Component {...pageProps} />

@@ -8,7 +8,7 @@ export default function ConversationsPage() {
     <>
       <Head>
         <title>Messages - leboncoin</title>
-        <meta name="description" content="Consultez vos conversations avec les autres utilisateurs de leboncoin." />
+        <meta key="description" name="description" content="Consultez vos conversations avec les autres utilisateurs de leboncoin." />
       </Head>
       <MessagingLayout
         activePane="list"

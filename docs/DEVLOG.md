@@ -323,3 +323,11 @@ Clicking a person in the "Nouvelle conversation" dialog used to create the conve
 ### Checked
 - 9 new tests for the draft (creation with the first message, pending message, both failure cases, redirect, unknown user and self, read-your-writes), plus an axe check. 132 tests pass, and typecheck and lint are clean.
 - In the browser, on the running dev server: picking a person opens the draft, and leaving it adds nothing to the list or the server. Sending was covered by the tests only, so no test data was written to the mock database.
+
+---
+
+## Fix: a meta description on every page (Lighthouse SEO)
+
+Lighthouse scored SEO 91 because conversation pages had no meta description: only the home page had one. The app shell now sets a default description for every page (conversations, draft, 404). A page can replace it through the same `key`, as the home page does. Each page renders exactly one description (checked in the served HTML).
+
+Also: a few files had been saved with Windows line endings. A `.gitattributes` now keeps every text file in LF, whatever the OS or editor.
