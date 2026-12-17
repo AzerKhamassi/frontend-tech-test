@@ -159,3 +159,23 @@ describe('Searching conversations', () => {
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
   })
 })
+
+describe('Relative dates', () => {
+  afterEach(() => jest.useRealTimers())
+
+  it('shows recent activity relative to now, and keeps it up to date', async () => {
+    jest.useFakeTimers({ now: new Date('2021-07-07T12:00:00Z'), advanceTimers: true })
+    const twoMinutesAgo = new Date('2021-07-07T11:58:00Z').getTime() / 1000
+    getConversationsMock.mockResolvedValue([{ ...conversations[0], lastMessageTimestamp: twoMinutesAgo }])
+    renderWithProviders(<ConversationList />)
+
+    const link = await screen.findByRole('link', { name: /Jeremie/ })
+    expect(link).toHaveTextContent('il y a 2 min')
+    // The full date stays available on hover and for assistive technologies.
+    expect(within(link).getByText('il y a 2 min')).toHaveAttribute('dateTime', '2021-07-07T11:58:00.000Z')
+
+    act(() => jest.advanceTimersByTime(60_000))
+
+    expect(link).toHaveTextContent('il y a 3 min')
+  })
+})

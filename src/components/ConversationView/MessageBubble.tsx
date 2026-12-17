@@ -1,5 +1,6 @@
 import { formatLongDateTime, formatMessageTime, toIsoString } from '@/domain/date'
 import { isPendingMessage } from '@/domain/message'
+import { useNow } from '@/hooks/useNow'
 import type { Message } from '@/types/message'
 import styles from './ConversationView.module.css'
 
@@ -13,6 +14,7 @@ interface MessageBubbleProps {
 
 export function MessageBubble({ message, mine, authorName, showAuthor }: MessageBubbleProps) {
   const pending = isPendingMessage(message)
+  const now = useNow()
 
   return (
     <li className={styles.message} data-author={mine ? 'me' : 'them'} data-pending={pending || undefined}>
@@ -31,7 +33,7 @@ export function MessageBubble({ message, mine, authorName, showAuthor }: Message
           'Envoi…'
         ) : (
           <time dateTime={toIsoString(message.timestamp)} title={formatLongDateTime(message.timestamp)}>
-            {formatMessageTime(message.timestamp)}
+            {formatMessageTime(message.timestamp, now)}
           </time>
         )}
       </span>

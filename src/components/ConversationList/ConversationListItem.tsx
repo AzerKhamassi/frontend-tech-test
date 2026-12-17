@@ -3,6 +3,7 @@ import { Avatar } from '@/components/Avatar/Avatar'
 import { getCorrespondent } from '@/domain/conversation'
 import { formatConversationDate, formatLongDateTime, toIsoString } from '@/domain/date'
 import { usePrefetchMessages } from '@/hooks/useMessages'
+import { useNow } from '@/hooks/useNow'
 import type { Conversation } from '@/types/conversation'
 import type { User } from '@/types/user'
 import styles from './ConversationList.module.css'
@@ -16,6 +17,7 @@ interface ConversationListItemProps {
 export function ConversationListItem({ conversation, userId, selected }: ConversationListItemProps) {
   const correspondent = getCorrespondent(conversation, userId)
   const { lastMessageTimestamp } = conversation
+  const now = useNow()
   const prefetchMessages = usePrefetchMessages()
   const prefetch = () => prefetchMessages(conversation.id)
 
@@ -37,7 +39,7 @@ export function ConversationListItem({ conversation, userId, selected }: Convers
             dateTime={toIsoString(lastMessageTimestamp)}
             title={formatLongDateTime(lastMessageTimestamp)}
           >
-            {formatConversationDate(lastMessageTimestamp)}
+            {formatConversationDate(lastMessageTimestamp, now)}
           </time>
         </span>
       </Link>

@@ -1,7 +1,14 @@
 import type { Conversation } from '@/types/conversation'
 import type { Message } from '@/types/message'
 import { getCorrespondent, mergeCreatedConversations, sortByMostRecent } from '../conversation'
-import { formatConversationDate, formatDayLabel, formatMessageTime, fromUnixSeconds, toIsoString } from '../date'
+import {
+  formatConversationDate,
+  formatDayLabel,
+  formatMessageTime,
+  formatRelativeTime,
+  fromUnixSeconds,
+  toIsoString,
+} from '../date'
 import {
   MAX_MESSAGE_LENGTH,
   createTemporaryId,
@@ -140,5 +147,30 @@ describe('mergeCreatedConversations', () => {
 
     expect(conversations.map((c) => c.id)).toEqual([1, 7])
     expect(pending.map((c) => c.id)).toEqual([7])
+  })
+})
+
+describe('formatRelativeTime', () => {
+  const now = new Date('2021-07-07T12:00:00Z')
+  const secondsAgo = (seconds: number) => now.getTime() / 1000 - seconds
+  // Intl separates "il y a" and "min" with non-breaking spaces, so they never wrap apart.
+  const plain = (text: string | null) => text?.replace(/\s/g, ' ') ?? null
+
+  it.each([
+    [0, "À l'instant"],
+    [59, "À l'instant"],
+    [-30, "À l'instant"], // server clock slightly ahead
+    [60, 'il y a 1 min'],
+    [5 * 60 + 30, 'il y a 5 min'],
+    [59 * 60, 'il y a 59 min'],
+    [60 * 60, null],
+  ])('%i seconds ago: %s', (seconds, expected) => {
+    expect(plain(formatRelativeTime(secondsAgo(seconds), now))).toBe(expected)
+  })
+
+  it('is used by the list and the messages for recent dates only', () => {
+    expect(plain(formatConversationDate(secondsAgo(120), now))).toBe('il y a 2 min')
+    expect(plain(formatMessageTime(secondsAgo(120), now))).toBe('il y a 2 min')
+    expect(formatMessageTime(secondsAgo(3 * 3600), now)).toMatch(/^\d{2}:\d{2}$/)
   })
 })

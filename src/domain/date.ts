@@ -7,6 +7,7 @@ const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2
 const dayMonthFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' })
 const fullDateFormat = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' })
 const longDateTimeFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long', timeStyle: 'short' })
+const relativeFormat = new Intl.RelativeTimeFormat(LOCALE, { style: 'short' })
 
 export const nowInSeconds = (): UnixSeconds => Math.floor(Date.now() / 1000)
 
@@ -17,16 +18,31 @@ export const toIsoString = (timestamp: UnixSeconds): string => fromUnixSeconds(t
 
 const isSameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
-/** Short date for the conversation list: "14:05" today, "24 avr." this year, "24/04/2021" before. */
+/**
+ * "À l'instant" under a minute, "il y a 5 min" under an hour, otherwise null
+ * (an exact time or date reads better). A date slightly in the future, from a
+ * clock difference with the server, counts as "just now".
+ */
+export function formatRelativeTime(timestamp: UnixSeconds, now: Date = new Date()): string | null {
+  const minutes = Math.floor((now.getTime() / 1000 - timestamp) / 60)
+  if (minutes < 1) return "À l'instant"
+  if (minutes < 60) return relativeFormat.format(-minutes, 'minute')
+  return null
+}
+
+/** Short date for the conversation list: "il y a 5 min", "14:05" today, "24 avr." this year, "24/04/2021" before. */
 export function formatConversationDate(timestamp: UnixSeconds, now: Date = new Date()): string {
+  const relative = formatRelativeTime(timestamp, now)
+  if (relative) return relative
   const date = fromUnixSeconds(timestamp)
   if (isSameDay(date, now)) return timeFormat.format(date)
   if (date.getFullYear() === now.getFullYear()) return dayMonthFormat.format(date)
   return fullDateFormat.format(date)
 }
 
-/** Time shown under a message bubble. */
-export const formatMessageTime = (timestamp: UnixSeconds): string => timeFormat.format(fromUnixSeconds(timestamp))
+/** Time shown under a message bubble: "il y a 5 min" for recent ones, else "14:05". */
+export const formatMessageTime = (timestamp: UnixSeconds, now: Date = new Date()): string =>
+  formatRelativeTime(timestamp, now) ?? timeFormat.format(fromUnixSeconds(timestamp))
 
 /** Complete date, for tooltips and screen readers. */
 export const formatLongDateTime = (timestamp: UnixSeconds): string =>
