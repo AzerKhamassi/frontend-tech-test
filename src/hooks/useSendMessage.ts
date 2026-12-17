@@ -1,0 +1,59 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { sendMessage } from '@/api/messages'
+import { createTemporaryId, validateMessageBody } from '@/domain/message'
+import { nowInSeconds } from '@/domain/date'
+import { queryKeys } from '@/lib/queryKeys'
+import type { Conversation } from '@/types/conversation'
+import type { Message } from '@/types/message'
+import type { User } from '@/types/user'
+
+/**
+ * Sends a message with an optimistic update: it shows at once, is replaced by
+ * the server's version on success, and is removed on failure (the caller
+ * gives the text back to the user).
+ */
+export function useSendMessage(conversationId: Conversation['id'], authorId: User['id']) {
+  const queryClient = useQueryClient()
+  const messagesKey = queryKeys.messages(conversationId)
+  const mutationKey = ['sendMessage', conversationId] as const
+
+  const removeMessage = (id: Message['id']) =>
+    queryClient.setQueryData<Message[]>(messagesKey, (messages) => messages?.filter((m) => m.id !== id))
+
+  return useMutation({
+    mutationKey,
+    mutationFn: (body: string) => {
+      // Last line of defence: never send what the form would have refused.
+      const validation = validateMessageBody(body)
+      if (!validation.valid) throw new Error(`Invalid message: ${validation.reason}`)
+      return sendMessage({ conversationId, authorId, body: validation.value })
+    },
+    onMutate: async (body) => {
+      // A refetch landing now would overwrite the optimistic message.
+      await queryClient.cancelQueries({ queryKey: messagesKey })
+      const temporary: Message = { id: createTemporaryId(), conversationId, authorId, body, timestamp: nowInSeconds() }
+      queryClient.setQueryData<Message[]>(messagesKey, (messages = []) => [...messages, temporary])
+      return { temporaryId: temporary.id }
+    },
+    onSuccess: (message, _body, context) => {
+      // A refetch may already contain the message: never show it twice.
+      queryClient.setQueryData<Message[]>(messagesKey, (messages = []) => [
+        ...messages.filter((m) => m.id !== context.temporaryId && m.id !== message.id),
+        message,
+      ])
+      // The API does not update the conversation date, so the cache is updated here.
+      queryClient.setQueryData<Conversation[]>(queryKeys.conversations(authorId), (conversations) =>
+        conversations?.map((c) => (c.id === conversationId ? { ...c, lastMessageTimestamp: message.timestamp } : c)),
+      )
+    },
+    onError: (_error, _body, context) => {
+      if (context) removeMessage(context.temporaryId)
+    },
+    onSettled: () => {
+      // Resync with the server once the last message in flight is done.
+      if (queryClient.isMutating({ mutationKey }) === 1) {
+        void queryClient.invalidateQueries({ queryKey: messagesKey })
+      }
+    },
+  })
+}

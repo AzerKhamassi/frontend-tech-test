@@ -104,3 +104,62 @@ leboncoin's users are French, the app's locale is already `fr`, and dates are fo
 
 ### Result
 - `npm test` passes (70 tests), and `typecheck`, `lint` and `build` are clean.
+
+---
+
+## Step 3: Conversation view and sending messages
+
+### What was done
+- **Conversation view** (`ConversationView`), shown at `/conversations/[conversationId]`:
+  - **Header**: the correspondent's avatar and name, and a back arrow on mobile only (on desktop the list is already visible). The browser tab title becomes "Jeremie - Messages - leboncoin".
+  - **Messages**, oldest first:
+    - mine on the right in brand orange, the correspondent's on the left in white
+    - the correspondent's name above each series of their messages, as in the sketch
+    - day separators ("Aujourd'hui", "Hier", "7 juillet 2021")
+    - the time under each bubble, with the full date on hover
+  - **Composer**: a text area that grows with the text. **Enter sends and Shift+Enter adds a line**, and Enter is ignored while an IME (for example a Japanese or Chinese keyboard) is composing.
+- **The conversation comes from the user's own conversation list.** The API has no "get one conversation" endpoint, so the view reuses the list query, which React Query shares with no extra request. This also acts as a guard: a conversation that is not in the user's list shows "Conversation introuvable" and its messages are **never requested**.
+- **Sending is optimistic** (`useSendMessage`):
+  1. The message shows at once, faded, with "Envoi…", using a **negative temporary id**. Real ids are always positive (checked by the schema), so the two can never clash.
+  2. Before that, in-flight refetches are cancelled so they cannot overwrite it.
+  3. **On success** it is replaced by the server's version, de-duplicated by id in case a refetch already brought it. The conversation date in the list cache is updated too, because the API does not do it.
+  4. **On failure** the message is removed, an error is shown, and **the text goes back into the input**, so nothing the user wrote is lost. Anything typed in the meantime is kept.
+  5. The messages are refetched once the **last** message in flight is settled, so sending several messages quickly never makes one flicker away.
+  - Sending is **never retried automatically**, to avoid duplicates.
+- **New messages arrive by polling** every 10 s, only while the tab is visible. Polling is the simplest option the mock API allows; with a real backend I would use WebSockets or SSE.
+- **Scrolling follows new messages**, unless the user has scrolled up to read older ones. Their own message always scrolls into view.
+- **Safety guards**
+  - The same `validateMessageBody` rule is applied in the form and again in the mutation: trimmed, no empty message, at most 1000 characters.
+  - No `maxLength` on the input, because it would cut a paste silently. Instead, a counter appears near the limit and the field is marked invalid above it.
+  - The send button is disabled when the message is invalid.
+  - Messages are rendered as text, so `<img onerror=…>` shows as text and never runs (this is tested).
+  - Long words and URLs wrap instead of breaking the layout, and the user's line breaks are kept.
+  - Switching conversation resets the view and the draft (a `key` per conversation).
+- **Accessibility**
+  - The message list is a `role="log"` region named "Messages avec Jeremie", so screen readers announce new messages.
+  - Each bubble starts with a hidden "Vous :" or "Jeremie :".
+  - The input has a label ("Message à Jeremie"), the icon buttons have names, and errors use `role="alert"`.
+  - Touch targets are 44 px.
+- **Tests**: 15 new tests (85 in total). They cover:
+  - the order and the "mine" or "theirs" side
+  - the logged user as recipient
+  - a conversation that is not the user's
+  - a loading error with retry
+  - optimistic send then confirmation, with no duplicate
+  - failed send, with the text given back
+  - empty message, Shift+Enter, the length limit and the counter
+  - HTML injection
+  - day labels and pending-message sorting
+  - Jest now uses `clearMocks`, so mock call counts never leak between tests.
+
+### Checked in the browser
+- Desktop: sending a message shows it at once and confirms it. "Aujourd'hui" appears, and the conversation moves to the top of the list with the new time.
+- Mobile: a full-screen conversation with a back arrow, and the message was saved by the API.
+- With the API stopped, sending shows the error, removes the message and puts the text back in the input.
+- `npm run build` passes (the conversation page is about 131 kB first load).
+
+### Known limitation (fixed in step 5)
+After a page reload, the list shows the old date again, because the mock API never updates `lastMessageTimestamp`. The client updates its cache, but the server should own this. The mock server middleware will be fixed together with the cache issue found in step 1.
+
+### Result
+- `npm test` passes (85 tests), and `typecheck`, `lint` and `build` are clean.

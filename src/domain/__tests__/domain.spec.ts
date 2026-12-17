@@ -1,8 +1,14 @@
 import type { Conversation } from '@/types/conversation'
 import type { Message } from '@/types/message'
 import { getCorrespondent, sortByMostRecent } from '../conversation'
-import { formatConversationDate, formatMessageTime, fromUnixSeconds, toIsoString } from '../date'
-import { MAX_MESSAGE_LENGTH, sortChronologically, validateMessageBody } from '../message'
+import { formatConversationDate, formatDayLabel, formatMessageTime, fromUnixSeconds, toIsoString } from '../date'
+import {
+  MAX_MESSAGE_LENGTH,
+  createTemporaryId,
+  isPendingMessage,
+  sortChronologically,
+  validateMessageBody,
+} from '../message'
 
 const conversation = (overrides: Partial<Conversation> = {}): Conversation => ({
   id: 1,
@@ -92,5 +98,35 @@ describe('dates', () => {
 
   it('formats the time of a message', () => {
     expect(formatMessageTime(timestamp)).toBe('06:04')
+  })
+})
+
+describe('formatDayLabel', () => {
+  const timestamp = 1625637849 // 7 July 2021, 06:04 UTC
+
+  it('says today and yesterday', () => {
+    expect(formatDayLabel(timestamp, new Date('2021-07-07T23:00:00Z'))).toBe("Aujourd'hui")
+    expect(formatDayLabel(timestamp, new Date('2021-07-08T10:00:00Z'))).toBe('Hier')
+  })
+
+  it('writes the full date otherwise', () => {
+    expect(formatDayLabel(timestamp, new Date('2021-07-20T10:00:00Z'))).toBe('7 juillet 2021')
+  })
+})
+
+describe('pending messages', () => {
+  it('get unique negative ids', () => {
+    const first = createTemporaryId()
+    const second = createTemporaryId()
+    expect(first).toBeLessThan(0)
+    expect(second).toBeLessThan(first)
+    expect(isPendingMessage(message({ id: first }))).toBe(true)
+    expect(isPendingMessage(message({ id: 1 }))).toBe(false)
+  })
+
+  it('always sort after confirmed messages, in the order they were written', () => {
+    const input = [message({ id: -2, timestamp: 50 }), message({ id: 7, timestamp: 50 }), message({ id: -1, timestamp: 50 })]
+
+    expect(sortChronologically(input).map((m) => m.id)).toEqual([7, -1, -2])
   })
 })

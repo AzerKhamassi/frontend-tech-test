@@ -11,6 +11,8 @@ const customJestConfig = {
   testEnvironment: "jsdom",
   testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/'],
   setupFilesAfterEnv: ['<rootDir>/jest/setupFilesAfterEnv.js'],
+  // Every test starts with fresh mock call counts.
+  clearMocks: true,
   // Order matters: styles and files are mapped before the @/ alias.
   moduleNameMapper: {
     '\\.(s?css)$': 'identity-obj-proxy',

@@ -14,7 +14,25 @@ export function validateMessageBody(raw: string): MessageValidation {
   return { valid: true, value }
 }
 
-/** Oldest first; the id breaks ties between messages sent in the same second. Returns a new array. */
+/**
+ * Oldest first; the id breaks ties between messages sent in the same second.
+ * Messages still being sent always come last, in the order they were written.
+ * Returns a new array.
+ */
 export function sortChronologically(messages: readonly Message[]): Message[] {
-  return [...messages].sort((a, b) => a.timestamp - b.timestamp || a.id - b.id)
+  return [...messages].sort((a, b) => {
+    const aPending = isPendingMessage(a)
+    if (aPending !== isPendingMessage(b)) return aPending ? 1 : -1
+    if (aPending) return b.id - a.id // -1 was written before -2
+    return a.timestamp - b.timestamp || a.id - b.id
+  })
 }
+
+/**
+ * Messages shown before the server confirms them get a negative temporary id.
+ * Real ids are always positive (checked by the API schema), so the two never clash.
+ */
+export const isPendingMessage = (message: Message): boolean => message.id < 0
+
+let lastTemporaryId = 0
+export const createTemporaryId = (): number => --lastTemporaryId

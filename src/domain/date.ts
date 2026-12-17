@@ -31,3 +31,19 @@ export const formatMessageTime = (timestamp: UnixSeconds): string => timeFormat.
 /** Complete date, for tooltips and screen readers. */
 export const formatLongDateTime = (timestamp: UnixSeconds): string =>
   longDateTimeFormat.format(fromUnixSeconds(timestamp))
+
+const dayFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** True when both timestamps fall on the same calendar day. */
+export const isSameDayTimestamp = (a: UnixSeconds, b: UnixSeconds): boolean =>
+  isSameDay(fromUnixSeconds(a), fromUnixSeconds(b))
+
+/** Separator between days in a conversation: "Aujourd'hui", "Hier" or "7 juillet 2021". */
+export function formatDayLabel(timestamp: UnixSeconds, now: Date = new Date()): string {
+  const date = fromUnixSeconds(timestamp)
+  if (isSameDay(date, now)) return "Aujourd'hui"
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (isSameDay(date, yesterday)) return 'Hier'
+  return dayFormat.format(date)
+}
