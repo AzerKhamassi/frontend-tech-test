@@ -5,10 +5,8 @@ import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import { getCorrespondent } from '@/domain/conversation'
 import { useConversations } from '@/hooks/useConversations'
-import { useCreateConversation } from '@/hooks/useCreateConversation'
 import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import { useUsers } from '@/hooks/useUsers'
-import type { Conversation } from '@/types/conversation'
 import type { User } from '@/types/user'
 import styles from './NewConversation.module.css'
 
@@ -22,22 +20,16 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
   const router = useRouter()
   const users = useUsers()
   const conversations = useConversations(userId)
-  const me = users.data?.find((user) => user.id === userId)
-  const create = useCreateConversation(me)
   const [search, setSearch] = useState('')
 
-  const open = (conversationId: Conversation['id']) => {
-    onClose()
-    void router.push(`/conversations/${conversationId}`)
-  }
-
-  // Never create a duplicate: someone already in a conversation opens it instead.
+  // Never a duplicate: someone already in a conversation opens it instead.
   const existing = new Map(conversations.data?.map((c) => [getCorrespondent(c, userId).id, c.id]))
 
+  // Nothing is created here: a new conversation is created with its first message.
   const choose = (user: User) => {
     const conversationId = existing.get(user.id)
-    if (conversationId !== undefined) return open(conversationId)
-    create.mutate(user, { onSuccess: (conversation) => open(conversation.id) })
+    onClose()
+    void router.push(conversationId !== undefined ? `/conversations/${conversationId}` : `/conversations/new?with=${user.id}`)
   }
 
   const query = search.trim().toLocaleLowerCase('fr')
@@ -71,22 +63,19 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
   } else {
     content = (
       <ul className={styles.users}>
-        {candidates.map((user) => {
-          const creating = create.isPending && create.variables?.id === user.id
-          return (
-            <li key={user.id}>
-              <button type="button" className={styles.user} onClick={() => choose(user)} disabled={create.isPending}>
-                <Avatar name={user.nickname} />
-                <span className={styles.userText}>
-                  <span className={styles.nickname}>{user.nickname}</span>
-                  <span className={styles.hint}>
-                    {creating ? 'Création…' : existing.has(user.id) ? 'Ouvrir la conversation' : 'Démarrer une conversation'}
-                  </span>
+        {candidates.map((user) => (
+          <li key={user.id}>
+            <button type="button" className={styles.user} onClick={() => choose(user)}>
+              <Avatar name={user.nickname} />
+              <span className={styles.userText}>
+                <span className={styles.nickname}>{user.nickname}</span>
+                <span className={styles.hint}>
+                  {existing.has(user.id) ? 'Ouvrir la conversation' : 'Démarrer une conversation'}
                 </span>
-              </button>
-            </li>
-          )
-        })}
+              </span>
+            </button>
+          </li>
+        ))}
       </ul>
     )
   }
@@ -116,11 +105,6 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
         maxLength={100}
         autoComplete="off"
       />
-      {create.isError && (
-        <p role="alert" className={styles.error}>
-          La conversation n&apos;a pas pu être créée. Réessayez.
-        </p>
-      )}
       {content}
     </div>
   )

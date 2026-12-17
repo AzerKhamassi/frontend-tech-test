@@ -302,3 +302,24 @@ Running a second `next dev`, a `next build` or a `.env.local` next to a running 
 ### Checked
 - Tests, typecheck and lint pass.
 - The production build was made and run **in a separate copy of the project**, so the dev server that was running was not disturbed. In the browser: the headers are present, data loads from the API under the CSP with no console error, `lang="fr"` is set, and focus lands on the title when a conversation opens.
+
+---
+
+## Step 6b: A new conversation is created with its first message
+
+### Why
+Clicking a person in the "Nouvelle conversation" dialog used to create the conversation on the server at once. Just looking, or changing your mind, left an empty conversation in the list (found in manual testing). Messaging apps usually create a conversation only when the first message is sent.
+
+### What changed
+- The dialog now opens a **draft**, `/conversations/new?with=<userId>`, without any request. It shows the person's header, an empty conversation and the message input.
+- **Sending the first message** creates the conversation, then sends the message (`useStartConversation`), then opens the real conversation with that message already in the cache.
+  - While it is sent, the message shows at once with "Envoi…", and sending is blocked so a second message can't overtake it.
+  - If the creation fails, the text goes back into the input with an error.
+  - If the conversation was created but the message failed, the draft stays with its text. A retry **reuses** the created conversation, so there is never a duplicate.
+- **Leaving without writing leaves nothing**, neither in the list nor on the server.
+- Someone you already talk to still opens the existing conversation. An old or shared draft link redirects to it too.
+- The read-your-writes guarantee from step 5b moved into the new hook, unchanged. `useCreateConversation` is removed.
+
+### Checked
+- 9 new tests for the draft (creation with the first message, pending message, both failure cases, redirect, unknown user and self, read-your-writes), plus an axe check. 132 tests pass, and typecheck and lint are clean.
+- In the browser, on the running dev server: picking a person opens the draft, and leaving it adds nothing to the list or the server. Sending was covered by the tests only, so no test data was written to the mock database.

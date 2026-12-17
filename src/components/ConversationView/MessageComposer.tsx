@@ -9,9 +9,11 @@ interface MessageComposerProps {
   recipientName: string
   /** Rejects when the message could not be sent. */
   onSend: (body: string) => Promise<unknown>
+  /** Blocks sending, e.g. while the first message of a conversation is on its way. */
+  sendDisabled?: boolean
 }
 
-export function MessageComposer({ recipientName, onSend }: MessageComposerProps) {
+export function MessageComposer({ recipientName, onSend, sendDisabled = false }: MessageComposerProps) {
   const [draft, setDraft] = useState('')
   const [sendFailed, setSendFailed] = useState(false)
   const counterId = useId()
@@ -21,7 +23,7 @@ export function MessageComposer({ recipientName, onSend }: MessageComposerProps)
   const tooLong = !validation.valid && validation.reason === 'too-long'
 
   const submit = () => {
-    if (!validation.valid) return
+    if (!validation.valid || sendDisabled) return
     const body = validation.value
     // Cleared at once: the message already shows in the conversation.
     setDraft('')
@@ -72,7 +74,7 @@ export function MessageComposer({ recipientName, onSend }: MessageComposerProps)
           aria-describedby={describedBy || undefined}
           autoComplete="off"
         />
-        <button type="submit" className={styles.send} disabled={!validation.valid} aria-label="Envoyer le message">
+        <button type="submit" className={styles.send} disabled={!validation.valid || sendDisabled} aria-label="Envoyer le message">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a1 1 0 00-1.39 1.2L4.5 12l-2.49 7.2a1 1 0 001.39 1.2z" fill="currentColor" />
           </svg>

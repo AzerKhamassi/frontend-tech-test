@@ -1,11 +1,9 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createConversation, getConversations } from '@/api/conversations'
-import { ApiError } from '@/api/httpClient'
 import { getUsers } from '@/api/users'
 import { conversations, users } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/renderWithProviders'
-import { ConversationList } from '@/components/ConversationList/ConversationList'
 import { NewConversationButton } from '../NewConversationButton'
 
 const push = jest.fn()
@@ -84,33 +82,14 @@ describe('NewConversationButton', () => {
     expect(dialog).not.toHaveAttribute('open')
   })
 
-  it('creates a conversation with a new user and opens it', async () => {
-    createConversationMock.mockResolvedValue({
-      id: 7,
-      senderId: 1,
-      senderNickname: 'Thibaut',
-      recipientId: 5,
-      recipientNickname: 'Amandine',
-      lastMessageTimestamp: 1700000000,
-    })
+  it('opens a draft for a new user without creating anything', async () => {
     const dialog = await openDialog()
 
     await userEvent.click(within(dialog).getByRole('button', { name: /Amandine/ }))
 
-    expect(createConversationMock).toHaveBeenCalledWith({ id: 1, nickname: 'Thibaut' }, { id: 5, nickname: 'Amandine' })
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/conversations/7'))
+    expect(push).toHaveBeenCalledWith('/conversations/new?with=5')
+    expect(createConversationMock).not.toHaveBeenCalled()
     expect(dialog).not.toHaveAttribute('open')
-  })
-
-  it('stays open and says so when the creation fails', async () => {
-    createConversationMock.mockRejectedValue(new ApiError('http', 'Unavailable', 503))
-    const dialog = await openDialog()
-
-    await userEvent.click(within(dialog).getByRole('button', { name: /Amandine/ }))
-
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent("La conversation n'a pas pu être créée")
-    expect(dialog).toHaveAttribute('open')
-    expect(push).not.toHaveBeenCalled()
   })
 
   it('closes with the close button', async () => {
@@ -119,33 +98,5 @@ describe('NewConversationButton', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }))
 
     expect(dialog).not.toHaveAttribute('open')
-  })
-})
-
-describe('A conversation the server does not return yet', () => {
-  it('stays visible after a refetch and is never created twice', async () => {
-    const amandine = {
-      id: 7,
-      senderId: 1,
-      senderNickname: 'Thibaut',
-      recipientId: 5,
-      recipientNickname: 'Amandine',
-      lastMessageTimestamp: 1700000000,
-    }
-    createConversationMock.mockResolvedValue(amandine)
-    // The server keeps answering without the new conversation (lagging replica, stale cache…).
-    // The list holds the "+ Nouvelle" button.
-    const { queryClient } = renderWithProviders(<ConversationList />)
-    const dialog = screen.getByRole('dialog', { hidden: true })
-    await userEvent.click(screen.getByRole('button', { name: 'Nouvelle conversation' }))
-    await userEvent.click(await within(dialog).findByRole('button', { name: /Amandine/ }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/conversations/7'))
-
-    await act(() => queryClient.refetchQueries({ queryKey: ['conversations', 1] }))
-
-    expect(screen.getByRole('link', { name: /Amandine/ })).toHaveAttribute('href', '/conversations/7')
-    await userEvent.click(screen.getByRole('button', { name: 'Nouvelle conversation' }))
-    expect(await within(dialog).findByRole('button', { name: /Amandine/ })).toHaveTextContent('Ouvrir la conversation')
-    expect(createConversationMock).toHaveBeenCalledTimes(1)
   })
 })

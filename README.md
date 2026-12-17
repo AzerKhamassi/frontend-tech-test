@@ -35,7 +35,7 @@ The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`). CI runs 
 - **Conversation**: messages grouped by day; my messages on the right, theirs on the left; scroll follows new messages unless you scrolled up. New messages arrive by polling every 10 s, while the tab is visible.
 - **Sending**: shown instantly (optimistic), confirmed by the server, rolled back on failure with **the text given back** to the user. Enter sends, Shift+Enter adds a line.
 - **Responsive**: two panes on desktop; one screen at a time with a back button on mobile.
-- **Bonus 1, new conversations**: a dialog with user search. Someone you already talk to opens that conversation, so duplicates are impossible.
+- **Bonus 1, new conversations**: a dialog with user search opens a draft. The conversation is only created **with its first message**, so leaving without writing leaves nothing behind. Someone you already talk to opens that conversation instead, so duplicates are impossible.
 - **Bonus 2, a shaky server**: every failure has a graceful answer (see below), and there is an unstable server mode to demonstrate it.
 - **Accessibility, performance, tests**: see the dedicated sections.
 
@@ -49,7 +49,7 @@ src/
 ├── domain/       pure business rules: correspondent, sorting, message validation, dates
 ├── hooks/        React Query hooks: queries, optimistic mutations, prefetch, online status
 ├── components/   UI, one folder per component (+ its CSS Module and tests)
-├── pages/        routes: /, /conversations/[conversationId], 404
+├── pages/        routes: /, /conversations/[conversationId], /conversations/new?with=<userId>, 404
 ├── lib/          query client config, cache keys, route param parsing, error reporting
 └── server/       mock API (json-server) and its middlewares
 ```
@@ -112,7 +112,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Tests
 
-124 tests, run in CI:
+132 tests, run in CI:
 - **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
 - **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
 - **Mock server rules**, against an in-memory database.

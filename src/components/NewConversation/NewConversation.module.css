@@ -81,11 +81,6 @@
   text-align: center;
 }
 
-.error {
-  color: var(--color-danger);
-  font-size: 0.875rem;
-}
-
 .users {
   display: flex;
   flex-direction: column;

@@ -6,6 +6,7 @@ import { ApiError } from '@/api/httpClient'
 import { getMessages } from '@/api/messages'
 import { getUsers } from '@/api/users'
 import { ConversationView } from '@/components/ConversationView/ConversationView'
+import { DraftConversationView } from '@/components/ConversationView/DraftConversationView'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { MessagingLayout } from '@/components/MessagingLayout/MessagingLayout'
 import ConversationsPage from '@/pages/index'
@@ -30,7 +31,7 @@ async function checkA11y(container: Element) {
   expect(results).toHaveNoViolations()
 }
 
-jest.mock('next/router', () => ({ useRouter: () => ({ push: jest.fn() }) }))
+jest.mock('next/router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }) }))
 jest.mock('@/api/conversations')
 jest.mock('@/api/messages')
 jest.mock('@/api/users')
@@ -54,6 +55,15 @@ describe('Accessibility (axe)', () => {
       <MessagingLayout list={null} activePane="detail" detail={<ConversationView conversationId={1} />} />,
     )
     await screen.findByText('Oui, venez à 19h !')
+
+    await checkA11y(container)
+  })
+
+  it('new conversation draft', async () => {
+    const { container } = renderWithProviders(
+      <MessagingLayout list={null} activePane="detail" detail={<DraftConversationView recipientId={5} />} />,
+    )
+    await screen.findByText('Écrivez votre premier message à Amandine.')
 
     await checkA11y(container)
   })
