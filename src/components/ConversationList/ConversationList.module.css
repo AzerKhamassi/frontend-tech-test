@@ -14,6 +14,24 @@
   font-size: 1.5rem;
 }
 
+.search {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  font: inherit;
+}
+
+.noResults {
+  padding: var(--space-6) var(--space-2);
+  color: var(--color-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .list {
   display: flex;
   flex-direction: column;

@@ -31,7 +31,7 @@ The API URL can be set with `NEXT_PUBLIC_API_URL` (see `.env.example`). CI runs 
 
 ## What's included
 
-- **Conversations**: list sorted by latest activity, showing the *other* participant (the logged user can be sender or recipient).
+- **Conversations**: list sorted by latest activity, showing the *other* participant (the logged user can be sender or recipient). **Search by name**, ignoring case and accents.
 - **Conversation**: messages grouped by day; my messages on the right, theirs on the left; scroll follows new messages unless you scrolled up. New messages arrive by polling every 10 s, while the tab is visible.
 - **Sending**: shown instantly (optimistic), confirmed by the server, rolled back on failure with **the text given back** to the user. Enter sends, Shift+Enter adds a line.
 - **Responsive**: two panes on desktop; one screen at a time with a back button on mobile.
@@ -112,7 +112,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Tests
 
-132 tests, run in CI:
+144 tests, run in CI:
 - **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
 - **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
 - **Mock server rules**, against an in-memory database.
@@ -124,6 +124,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 - **Authentication**: the logged user is hard-coded (`useLoggedUserId`) and the API is not authenticated. A real session would replace that one hook.
 - **Real time**: WebSockets or SSE instead of polling.
+- **Search inside a conversation**: left out on purpose. Messages would be paginated in a real app, so a correct search has to run on the server (which this mock API cannot do); searching only the loaded messages would silently miss older ones. The browser's Ctrl+F covers what is on screen.
 - **Scale**: paginate messages (with list virtualization) and conversations. Replace `GET /users` with a paginated search endpoint for the new-conversation dialog.
 - **End-to-end tests** with Playwright against the mock server, Lighthouse CI, visual regression.
 - **Observability**: plug `reportError` into an error tracker, and add web-vitals reporting.

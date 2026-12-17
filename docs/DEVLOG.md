@@ -331,3 +331,15 @@ Clicking a person in the "Nouvelle conversation" dialog used to create the conve
 Lighthouse scored SEO 91 because conversation pages had no meta description: only the home page had one. The app shell now sets a default description for every page (conversations, draft, 404). A page can replace it through the same `key`, as the home page does. Each page renders exactly one description (checked in the served HTML).
 
 Also: a few files had been saved with Windows line endings. A `.gitattributes` now keeps every text file in LF, whatever the OS or editor.
+
+---
+
+## Step 6c: Search conversations by name
+
+- A search field above the conversation list filters by **correspondent name**, ignoring case and accents ("élo" finds Elodie). It never matches the logged user's own name.
+- No request: the list is already loaded, so filtering happens on the client.
+- Screen readers hear the number of results ("2 conversations trouvées"); when nothing matches, a visible message says so. Escape clears the search. There is no field when there are no conversations.
+- The matching rule lives in `domain/search.ts` and is shared with the "Nouvelle conversation" dialog, which now ignores accents too.
+- **Not done on purpose, search inside a conversation**: in a real app messages are paginated, so a correct search must run on the server. A client-side search would silently miss older messages. Listed in the README's next steps.
+
+Checked: 12 new tests (helper, list search, axe with no results). All 144 pass, and typecheck and lint are clean. In the browser on the dev server, on desktop and mobile: matching, no results, and the clear button.

@@ -4,6 +4,7 @@ import { Avatar } from '@/components/Avatar/Avatar'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import { getCorrespondent } from '@/domain/conversation'
+import { matchesSearch } from '@/domain/search'
 import { useConversations } from '@/hooks/useConversations'
 import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import { useUsers } from '@/hooks/useUsers'
@@ -32,9 +33,9 @@ export function NewConversationPicker({ titleId, onClose }: NewConversationPicke
     void router.push(conversationId !== undefined ? `/conversations/${conversationId}` : `/conversations/new?with=${user.id}`)
   }
 
-  const query = search.trim().toLocaleLowerCase('fr')
+  const query = search.trim()
   const candidates = (users.data ?? [])
-    .filter((user) => user.id !== userId && user.nickname.toLocaleLowerCase('fr').includes(query))
+    .filter((user) => user.id !== userId && matchesSearch(user.nickname, query))
     .sort((a, b) => a.nickname.localeCompare(b.nickname, 'fr'))
 
   let content

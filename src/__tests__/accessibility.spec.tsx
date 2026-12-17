@@ -50,6 +50,14 @@ describe('Accessibility (axe)', () => {
     await checkA11y(container)
   })
 
+  it('conversation list with a search that matches nothing', async () => {
+    const { container } = renderWithProviders(<ConversationsPage />)
+    await screen.findAllByRole('link', { name: /Jeremie|Patrick|Elodie/ })
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher une conversation' }), 'Zoé')
+
+    await checkA11y(container)
+  })
+
   it('conversation page with messages and composer', async () => {
     const { container } = renderWithProviders(
       <MessagingLayout list={null} activePane="detail" detail={<ConversationView conversationId={1} />} />,

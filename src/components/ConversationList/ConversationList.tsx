@@ -1,3 +1,6 @@
+import { useId, useState } from 'react'
+import { getCorrespondent } from '@/domain/conversation'
+import { matchesSearch } from '@/domain/search'
 import { useConversations } from '@/hooks/useConversations'
 import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import type { Conversation } from '@/types/conversation'
@@ -17,26 +20,58 @@ interface ConversationListProps {
 export function ConversationList({ selectedId }: ConversationListProps) {
   const userId = useLoggedUserId()
   const { data: conversations, error, isError, isFetching, refetch } = useConversations(userId)
+  const [search, setSearch] = useState('')
+  const searchId = useId()
+
+  const query = search.trim()
+  const results = conversations?.filter((c) => matchesSearch(getCorrespondent(c, userId).nickname, query))
 
   let content
   // Data already loaded stays visible even if a background refresh fails.
-  if (conversations) {
+  if (conversations && results) {
     content =
       conversations.length === 0 ? (
         <EmptyState title="Aucune conversation" description="Vos échanges avec les autres utilisateurs apparaîtront ici." />
       ) : (
-        <nav aria-label="Conversations">
-          <ul className={styles.list}>
-            {conversations.map((conversation) => (
-              <ConversationListItem
-                key={conversation.id}
-                conversation={conversation}
-                userId={userId}
-                selected={conversation.id === selectedId}
-              />
-            ))}
-          </ul>
-        </nav>
+        <>
+          <label className="visually-hidden" htmlFor={searchId}>
+            Rechercher une conversation
+          </label>
+          <input
+            id={searchId}
+            className={styles.search}
+            type="search"
+            placeholder="Rechercher une conversation…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            // Escape clears the search, as in the native search fields of most browsers.
+            onKeyDown={(event) => event.key === 'Escape' && setSearch('')}
+            maxLength={100}
+            autoComplete="off"
+          />
+          {/* Screen readers hear how many conversations match; sighted users see the list. */}
+          {query && (
+            <p role="status" className={results.length > 0 ? 'visually-hidden' : styles.noResults}>
+              {results.length === 0
+                ? `Aucune conversation avec « ${query} ».`
+                : `${results.length} conversation${results.length > 1 ? 's' : ''} trouvée${results.length > 1 ? 's' : ''}`}
+            </p>
+          )}
+          {results.length > 0 && (
+            <nav aria-label="Conversations">
+              <ul className={styles.list}>
+                {results.map((conversation) => (
+                  <ConversationListItem
+                    key={conversation.id}
+                    conversation={conversation}
+                    userId={userId}
+                    selected={conversation.id === selectedId}
+                  />
+                ))}
+              </ul>
+            </nav>
+          )}
+        </>
       )
   } else if (isError) {
     content = <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />

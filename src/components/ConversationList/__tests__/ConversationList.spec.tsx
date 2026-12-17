@@ -102,3 +102,60 @@ describe('Prefetching', () => {
     expect(getMessagesMock).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Searching conversations', () => {
+  const searchField = () => screen.getByRole('searchbox', { name: 'Rechercher une conversation' })
+  const names = () => screen.queryAllByRole('link').map((link) => link.textContent)
+
+  beforeEach(() => getConversationsMock.mockResolvedValue(conversations))
+
+  it('filters by correspondent name, ignoring case and accents', async () => {
+    renderWithProviders(<ConversationList />)
+    await screen.findAllByRole('link')
+
+    await userEvent.type(searchField(), 'ÉLO')
+
+    expect(names()).toEqual([expect.stringContaining('Elodie')])
+    expect(screen.getByRole('status')).toHaveTextContent('1 conversation trouvée')
+  })
+
+  it('says so when nothing matches', async () => {
+    renderWithProviders(<ConversationList />)
+    await screen.findAllByRole('link')
+
+    await userEvent.type(searchField(), 'Zoé')
+
+    expect(names()).toEqual([])
+    expect(screen.getByRole('status')).toHaveTextContent('Aucune conversation avec « Zoé ».')
+  })
+
+  it('never matches the logged user, only the correspondent', async () => {
+    renderWithProviders(<ConversationList />)
+    await screen.findAllByRole('link')
+
+    await userEvent.type(searchField(), 'Thibaut')
+
+    expect(names()).toEqual([])
+  })
+
+  it('clears the search with Escape', async () => {
+    renderWithProviders(<ConversationList />)
+    await screen.findAllByRole('link')
+    await userEvent.type(searchField(), 'pat')
+    expect(names()).toHaveLength(1)
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(searchField()).toHaveValue('')
+    expect(names()).toHaveLength(3)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('has no search field when there is no conversation', async () => {
+    getConversationsMock.mockResolvedValue([])
+    renderWithProviders(<ConversationList />)
+
+    expect(await screen.findByText('Aucune conversation')).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+})
