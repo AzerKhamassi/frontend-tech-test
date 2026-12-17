@@ -36,3 +36,9 @@ yarn-error.log*
 
 # SWC
 .swc
+
+# local env files
+.env
+
+# TypeScript incremental build info
+*.tsbuildinfo

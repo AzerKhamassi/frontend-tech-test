@@ -1,5 +1,8 @@
 const nextJest = require('next/jest')
 
+// Date formatting tests must not depend on the machine time zone.
+process.env.TZ = 'UTC'
+
 const createJestConfig = nextJest({
   dir: './',
 })

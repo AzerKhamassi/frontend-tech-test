@@ -1,0 +1,96 @@
+import type { Conversation } from '@/types/conversation'
+import type { Message } from '@/types/message'
+import { getCorrespondent, sortByMostRecent } from '../conversation'
+import { formatConversationDate, formatMessageTime, fromUnixSeconds, toIsoString } from '../date'
+import { MAX_MESSAGE_LENGTH, sortChronologically, validateMessageBody } from '../message'
+
+const conversation = (overrides: Partial<Conversation> = {}): Conversation => ({
+  id: 1,
+  senderId: 1,
+  senderNickname: 'Thibaut',
+  recipientId: 2,
+  recipientNickname: 'Jeremie',
+  lastMessageTimestamp: 0,
+  ...overrides,
+})
+
+const message = (overrides: Partial<Message> = {}): Message => ({
+  id: 1,
+  conversationId: 1,
+  authorId: 1,
+  timestamp: 0,
+  body: 'Bonjour',
+  ...overrides,
+})
+
+describe('getCorrespondent', () => {
+  it('returns the recipient when the user is the sender', () => {
+    expect(getCorrespondent(conversation(), 1)).toEqual({ id: 2, nickname: 'Jeremie' })
+  })
+
+  it('returns the sender when the user is the recipient', () => {
+    expect(getCorrespondent(conversation(), 2)).toEqual({ id: 1, nickname: 'Thibaut' })
+  })
+})
+
+describe('sortByMostRecent', () => {
+  it('puts the latest activity first without mutating the input', () => {
+    const input = [
+      conversation({ id: 1, lastMessageTimestamp: 10 }),
+      conversation({ id: 2, lastMessageTimestamp: 30 }),
+      conversation({ id: 3, lastMessageTimestamp: 30 }),
+    ]
+
+    expect(sortByMostRecent(input).map((c) => c.id)).toEqual([3, 2, 1])
+    expect(input.map((c) => c.id)).toEqual([1, 2, 3])
+  })
+})
+
+describe('sortChronologically', () => {
+  it('puts the oldest first and uses the id to break ties', () => {
+    const input = [message({ id: 3, timestamp: 20 }), message({ id: 2, timestamp: 10 }), message({ id: 1, timestamp: 10 })]
+
+    expect(sortChronologically(input).map((m) => m.id)).toEqual([1, 2, 3])
+  })
+})
+
+describe('validateMessageBody', () => {
+  it('trims the message', () => {
+    expect(validateMessageBody('  Salut  ')).toEqual({ valid: true, value: 'Salut' })
+  })
+
+  it.each(['', '   ', '\n\t'])('rejects an empty message %p', (raw) => {
+    expect(validateMessageBody(raw)).toEqual({ valid: false, reason: 'empty' })
+  })
+
+  it('accepts the maximum length and rejects anything longer', () => {
+    expect(validateMessageBody('a'.repeat(MAX_MESSAGE_LENGTH)).valid).toBe(true)
+    expect(validateMessageBody('a'.repeat(MAX_MESSAGE_LENGTH + 1))).toEqual({ valid: false, reason: 'too-long' })
+  })
+})
+
+describe('dates', () => {
+  // 7 July 2021, 06:04:09 UTC (tests run in UTC, see jest.config.js)
+  const timestamp = 1625637849
+
+  it('converts Unix seconds', () => {
+    expect(fromUnixSeconds(timestamp).getTime()).toBe(timestamp * 1000)
+    expect(toIsoString(timestamp)).toBe('2021-07-07T06:04:09.000Z')
+  })
+
+  it('shows the time for today', () => {
+    expect(formatConversationDate(timestamp, new Date('2021-07-07T20:00:00Z'))).toBe('06:04')
+  })
+
+  it('shows day and month for this year', () => {
+    expect(formatConversationDate(timestamp, new Date('2021-12-01T00:00:00Z'))).toBe('7 juil.')
+  })
+
+  it('shows the full date for previous years', () => {
+    expect(formatConversationDate(timestamp, new Date('2023-01-01T00:00:00Z'))).toBe('07/07/2021')
+  })
+
+  it('formats the time of a message', () => {
+    expect(formatMessageTime(timestamp)).toBe('06:04')
+  })
+})
