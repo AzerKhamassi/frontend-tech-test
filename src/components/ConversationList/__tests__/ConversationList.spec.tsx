@@ -1,0 +1,72 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { getConversations } from '@/api/conversations'
+import { ApiError } from '@/api/httpClient'
+import { conversations } from '@/test/fixtures'
+import { renderWithProviders } from '@/test/renderWithProviders'
+import { ConversationList } from '../ConversationList'
+
+jest.mock('@/api/conversations')
+const getConversationsMock = jest.mocked(getConversations)
+
+describe('ConversationList', () => {
+  it('shows a loading state, then the correspondents, most recent first', async () => {
+    getConversationsMock.mockResolvedValue(conversations)
+
+    renderWithProviders(<ConversationList />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Chargement des conversations')
+    const links = await screen.findAllByRole('link')
+    // Elodie (conversation 3) wrote last; the logged user's own name is never shown.
+    expect(links.map((link) => link.textContent)).toEqual([
+      expect.stringContaining('Elodie'),
+      expect.stringContaining('Jeremie'),
+      expect.stringContaining('Patrick'),
+    ])
+    expect(screen.queryByText('Thibaut')).not.toBeInTheDocument()
+    expect(getConversationsMock).toHaveBeenCalledWith(1, expect.any(AbortSignal))
+  })
+
+  it('links to each conversation and marks the selected one', async () => {
+    getConversationsMock.mockResolvedValue(conversations)
+
+    renderWithProviders(<ConversationList selectedId={2} />)
+
+    const patrick = await screen.findByRole('link', { name: /Patrick/ })
+    expect(patrick).toHaveAttribute('href', '/conversations/2')
+    expect(patrick).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /Jeremie/ })).not.toHaveAttribute('aria-current')
+  })
+
+  it('shows the date of the last message', async () => {
+    getConversationsMock.mockResolvedValue([conversations[0]])
+
+    renderWithProviders(<ConversationList />)
+
+    const link = await screen.findByRole('link', { name: /Jeremie/ })
+    expect(within(link).getByText('07/07/2021')).toHaveAttribute('dateTime', '2021-07-07T06:04:09.000Z')
+  })
+
+  it('shows an empty state when there is no conversation', async () => {
+    getConversationsMock.mockResolvedValue([])
+
+    renderWithProviders(<ConversationList />)
+
+    expect(await screen.findByText('Aucune conversation')).toBeInTheDocument()
+  })
+
+  it('shows a friendly error when the server is down, and retries on demand', async () => {
+    getConversationsMock.mockRejectedValueOnce(new ApiError('http', 'Unavailable', 503))
+    getConversationsMock.mockResolvedValueOnce(conversations)
+
+    renderWithProviders(<ConversationList />)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Ce n'est pas vous, c'est nous")
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Réessayer' }))
+
+    await waitFor(() => expect(screen.getAllByRole('link')).toHaveLength(3))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})

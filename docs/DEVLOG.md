@@ -49,3 +49,58 @@ Running `npm run start-server` confirmed several things:
 
 ### Result
 - `npm test` passes (40 tests), and `npm run typecheck` and `npm run lint` are clean.
+
+---
+
+## Step 2: Conversation list
+
+### What was done
+- **Data layer**
+  - `QueryClientProvider` in `_app.tsx`, with one client per browser session.
+  - `src/lib/queryClient.ts` sets the defaults:
+    - **Retry only when the server is unavailable** (network, timeout, 5xx), up to 2 times with exponential backoff. A 4xx or bad data would fail again, so it is not retried.
+    - **Mutations are never retried automatically**: sending a message twice is worse than asking the user.
+    - The cache stays fresh for 30 s.
+  - `src/lib/queryKeys.ts` holds all cache keys in one place.
+  - `useConversations` sorts the list with `select`, so the cache keeps the raw server data.
+  - `useLoggedUserId` is the only place that knows who is logged in. Real authentication would replace this hook without touching any component.
+- **Routing** (Pages Router, as in the starter)
+  - `/` shows the conversation list.
+  - `/conversations/[conversationId]` will show a conversation. The view itself comes in step 3.
+  - `parseRouteId` validates the URL param strictly: a positive integer only, no `01`, `1e3` or `abc`. An invalid link shows "Conversation introuvable" instead of calling the API.
+- **Layout** (`MessagingLayout`)
+  - A header with the logo, and two panes.
+  - **Desktop** (768 px and up): the list and the conversation side by side, like most messaging apps.
+  - **Mobile**: only the active pane is shown, which the page decides.
+  - The two panes scroll independently, and the height uses `100dvh` so the mobile browser bars do not cover content.
+- **Conversation list**
+  - Shows the **correspondent**, never the logged user's own name, with a coloured initial avatar and the date of the last message in a `<time>` element. The full date shows on hover.
+  - Newest first. The selected conversation is highlighted with `aria-current="page"`.
+  - **Every state is handled**:
+    - loading, with a skeleton and a screen-reader status
+    - empty
+    - error, with a friendly message and a retry button
+    - data already shown stays on screen if a background refresh fails
+  - Accessible markup: a `<nav>` landmark, a list, links, a single `h1`, visible focus and reduced motion respected.
+- **Shared UI**: `Avatar`, `EmptyState`, `ErrorState`, plus `getErrorMessage`, which turns any error into French copy and never shows technical details.
+  - A network error while the browser is online means **our server** is down ("Ce n'est pas vous, c'est nous").
+  - "Check your connection" only appears when `navigator.onLine` is false.
+- **Styling**: CSS Modules and design tokens (CSS variables) in `globals.css`. Colours are checked for contrast; for example, brand-coloured text uses a darker orange to reach 4.6:1.
+- **Removed** the welcome page and its styles. Its test was replaced by a test of the new home page.
+- **Tests**: 30 new tests (70 in total).
+  - Shared helpers: `renderWithProviders` gives each test a fresh cache with no retry delay, and the fixtures mirror `db.json`.
+  - Covered: the list order, the correspondent, links and selection, the date, the empty state, the error and retry, the retry rule, error messages and route parsing.
+  - Jest now resolves the `@/` alias, which `jest.mock` needs, and the image stub mimics a Next.js static import.
+
+### Why the UI is in French
+leboncoin's users are French, the app's locale is already `fr`, and dates are formatted in French, so the interface copy is French too. The code, comments and docs stay in English.
+
+### Checked in the browser
+- Desktop: two panes, and the selected conversation is highlighted.
+- Mobile: one pane.
+- An invalid URL shows the "not found" state.
+- With the API stopped: skeleton, then retries, then the error message. "Réessayer" brings the list back once the API is up again.
+- `npm run build` passes, and both pages are prerendered as static HTML (about 127 kB first load).
+
+### Result
+- `npm test` passes (70 tests), and `typecheck`, `lint` and `build` are clean.
