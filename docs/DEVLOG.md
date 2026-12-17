@@ -163,3 +163,38 @@ After a page reload, the list shows the old date again, because the mock API nev
 
 ### Result
 - `npm test` passes (85 tests), and `typecheck`, `lint` and `build` are clean.
+
+---
+
+## Step 4: Handling server crashes (Bonus 2)
+
+> "Our infrastructure is a bit shaky… sometimes the servers are crashing."
+
+### What was done
+- **Unstable mock server** (`npm run start-server:unstable`)
+  - `src/server/middleware/unstable.js` answers **503 to 30% of requests** and adds **0 to 1.5 s of random latency**. Both can be changed with `API_FAILURE_RATE` and `API_MAX_DELAY_MS`.
+  - CORS preflights are never failed; otherwise the browser would report a network error instead of the 503.
+  - `npm run start-server` is unchanged, so the normal mode stays reliable.
+- **Defence in layers**, from the most common failure to the rarest:
+  1. **Reading fails**: queries are retried automatically on 503, network errors and timeouts (step 2). With 30% failures the user almost never notices.
+  2. **Retries run out**: a friendly error ("Ce n'est pas vous, c'est nous") with a "Réessayer" button (step 2).
+  3. **A refresh fails while data is on screen** (polling or refocus): the data stays, and a small notice says "Impossible d'actualiser pour le moment", with a retry. Polling keeps trying in the background.
+  4. **Sending fails**: the message is removed and the text goes back into the input (step 3).
+  5. **The connection drops**: an **offline banner** explains that nothing moves. React Query already pauses requests offline and replays them on reconnect, **including messages being sent**, which leave when the connection is back. The banner reads `online` and `offline` events through `useSyncExternalStore`.
+  6. **A bug breaks rendering**: **error boundaries** show a friendly fallback instead of a blank page.
+     - One around the conversation, so the list stays usable.
+     - One around the whole app, which resets on navigation.
+     - Errors go to `reportError()`, the one place to plug in an error tracker such as Sentry.
+- **Bug found and fixed: messages could be stored out of order.** With random latency, sending A, B, C, D quickly could reach the server as A, B, D, C. Messages sent in the same second are ordered by server id, so the conversation showed them in the wrong order. Messages of a conversation are now sent **one after another**, using React Query's mutation `scope`. Each still shows instantly, because `onMutate` runs before the queue. There is a test for it.
+- **A custom 404 page** in French with a way back, instead of the default Next.js page.
+- The conversation pane now shows a **visible** "Chargement de la conversation…" message. Under slow responses it used to stay blank, because the text was only for screen readers.
+- A shared `.text-link` style for inline links.
+- **Tests**: 8 new tests (93 in total). They cover the error boundary (fallback, report, retry), the offline banner, the unstable middleware (503, delay, preflight), the stale-data notice, and the order of quick successive messages.
+
+### Checked in the browser (unstable mode)
+- About a quarter of the requests failed (checked with curl), yet the list and conversations loaded normally thanks to the retries.
+- 4 messages sent quickly: before the fix they were stored as 1, 4, 3. After the fix they were stored in order, and the one that got a 503 went back to the input with the error message.
+- The 404 page works.
+
+### Result
+- `npm test` passes (93 tests), and `typecheck`, `lint` and `build` are clean.

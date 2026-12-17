@@ -62,6 +62,13 @@ button {
   outline-offset: 2px;
 }
 
+/* Inline link inside text or empty states. */
+.text-link {
+  color: var(--color-brand-strong);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* Hidden visually, still read by screen readers. */
 .visually-hidden {
   position: absolute;

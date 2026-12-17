@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import logo from '@/assets/lbc-logo.webp'
+import { OfflineBanner } from '@/components/OfflineBanner/OfflineBanner'
 import styles from './MessagingLayout.module.css'
 
 interface MessagingLayoutProps {
@@ -19,6 +20,7 @@ export function MessagingLayout({ list, detail, activePane }: MessagingLayoutPro
           <Image src={logo} alt="leboncoin, retour aux conversations" height={32} priority />
         </Link>
       </header>
+      <OfflineBanner />
       <div className={styles.panes} data-active-pane={activePane}>
         <div className={styles.listPane}>{list}</div>
         <main className={styles.detailPane}>{detail}</main>

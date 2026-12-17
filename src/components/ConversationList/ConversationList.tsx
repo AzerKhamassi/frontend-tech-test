@@ -3,6 +3,7 @@ import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import type { Conversation } from '@/types/conversation'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
+import { StaleDataNotice } from '@/components/StaleDataNotice/StaleDataNotice'
 import { ConversationListItem } from './ConversationListItem'
 import styles from './ConversationList.module.css'
 
@@ -46,6 +47,7 @@ export function ConversationList({ selectedId }: ConversationListProps) {
       <h1 id="conversation-list-title" className={styles.heading}>
         Messages
       </h1>
+      {conversations && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}
       {content}
     </section>
   )

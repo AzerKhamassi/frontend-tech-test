@@ -209,9 +209,3 @@
   padding-bottom: var(--space-2);
   color: var(--color-danger);
 }
-
-.backToList {
-  color: var(--color-brand-strong);
-  font-weight: 600;
-  text-decoration: underline;
-}

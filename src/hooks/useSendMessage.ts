@@ -22,6 +22,10 @@ export function useSendMessage(conversationId: Conversation['id'], authorId: Use
 
   return useMutation({
     mutationKey,
+    // Messages of one conversation are sent one after another: with parallel
+    // requests, latency could make the server store them out of order.
+    // Each one still shows at once, since onMutate runs before the queue.
+    scope: { id: `sendMessage-${conversationId}` },
     mutationFn: (body: string) => {
       // Last line of defence: never send what the form would have refused.
       const validation = validateMessageBody(body)

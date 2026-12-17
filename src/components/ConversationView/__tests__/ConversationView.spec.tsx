@@ -111,6 +111,27 @@ describe('Sending a message', () => {
     expect(screen.getAllByText('À ce soir !')).toHaveLength(1)
   })
 
+  it('sends quick successive messages one after another, in the order they were written', async () => {
+    const first = deferred<Message>()
+    sendMessageMock.mockReturnValueOnce(first.promise)
+    sendMessageMock.mockResolvedValueOnce({ id: 11, conversationId: 1, authorId: 1, body: 'Deux', timestamp: 1625650001 })
+    renderWithProviders(<ConversationView conversationId={1} />)
+    await screen.findByText('Oui, venez à 19h !')
+
+    await userEvent.type(input(), 'Un{Enter}')
+    await userEvent.type(input(), 'Deux{Enter}')
+
+    // Both show at once, but the second request waits for the first.
+    expect(screen.getByText('Un')).toBeInTheDocument()
+    expect(screen.getByText('Deux')).toBeInTheDocument()
+    expect(sendMessageMock).toHaveBeenCalledTimes(1)
+
+    first.resolve({ id: 10, conversationId: 1, authorId: 1, body: 'Un', timestamp: 1625650000 })
+
+    await waitFor(() => expect(sendMessageMock).toHaveBeenCalledTimes(2))
+    expect(sendMessageMock).toHaveBeenLastCalledWith({ conversationId: 1, authorId: 1, body: 'Deux' })
+  })
+
   it('removes the message and gives the text back when sending fails', async () => {
     sendMessageMock.mockRejectedValue(new ApiError('http', 'Unavailable', 503))
     renderWithProviders(<ConversationView conversationId={1} />)

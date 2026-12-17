@@ -25,7 +25,7 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
   if (!conversations) {
     if (isError) return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />
     return (
-      <p role="status" className="visually-hidden">
+      <p role="status" className={styles.loading}>
         Chargement de la conversation…
       </p>
     )
@@ -56,7 +56,7 @@ export function ConversationNotFound() {
       title="Conversation introuvable"
       description="Cette conversation n'existe pas ou n'est plus disponible."
       action={
-        <Link href="/" className={styles.backToList}>
+        <Link href="/" className="text-link">
           Retour aux conversations
         </Link>
       }

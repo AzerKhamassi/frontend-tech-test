@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
+import { StaleDataNotice } from '@/components/StaleDataNotice/StaleDataNotice'
 import { formatDayLabel, isSameDayTimestamp, toIsoString } from '@/domain/date'
 import { useMessages } from '@/hooks/useMessages'
 import type { Conversation } from '@/types/conversation'
@@ -80,6 +81,7 @@ export function MessageList({ conversationId, userId, correspondent }: MessageLi
       aria-label={`Messages avec ${correspondent.nickname}`}
       onScroll={handleScroll}
     >
+      {messages && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}
       {content}
       <div ref={endRef} />
     </div>

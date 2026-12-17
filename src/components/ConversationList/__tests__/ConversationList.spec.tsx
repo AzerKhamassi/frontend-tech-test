@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { getConversations } from '@/api/conversations'
 import { ApiError } from '@/api/httpClient'
@@ -68,5 +68,19 @@ describe('ConversationList', () => {
 
     await waitFor(() => expect(screen.getAllByRole('link')).toHaveLength(3))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('ConversationList after a failed refresh', () => {
+  it('keeps the conversations on screen and says they could not be refreshed', async () => {
+    getConversationsMock.mockResolvedValueOnce(conversations)
+    const { queryClient } = renderWithProviders(<ConversationList />)
+    await screen.findAllByRole('link')
+
+    getConversationsMock.mockRejectedValueOnce(new ApiError('http', 'Unavailable', 503))
+    await act(() => queryClient.refetchQueries())
+
+    expect(screen.getByRole('status')).toHaveTextContent("Impossible d'actualiser pour le moment")
+    expect(screen.getAllByRole('link')).toHaveLength(3)
   })
 })
