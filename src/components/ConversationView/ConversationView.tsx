@@ -55,6 +55,7 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
 export function ConversationNotFound() {
   return (
     <EmptyState
+      titleAs="h2"
       title="Conversation introuvable"
       description="Cette conversation n'existe pas ou n'est plus disponible."
       action={

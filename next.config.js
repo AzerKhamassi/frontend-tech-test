@@ -32,6 +32,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // End-to-end tests build into their own folder, so they never touch the .next of a running dev server.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   // Lint runs as its own CI step (npm run lint), not twice during the build.
   eslint: {

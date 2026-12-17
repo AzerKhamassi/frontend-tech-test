@@ -9,6 +9,7 @@ export default function NotFoundPage() {
         <title>Page introuvable - leboncoin</title>
       </Head>
       <EmptyState
+        titleAs="h1"
         title="Page introuvable"
         description="Cette page n'existe pas ou a été déplacée."
         action={

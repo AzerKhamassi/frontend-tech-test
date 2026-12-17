@@ -15,6 +15,7 @@ export default function ConversationsPage() {
         list={<ConversationList />}
         detail={
           <EmptyState
+            titleAs="h2"
             title="Sélectionnez une conversation"
             description="Choisissez une conversation dans la liste pour lire et envoyer des messages."
           />
