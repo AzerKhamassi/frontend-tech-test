@@ -205,3 +205,49 @@ describe('Keyboard and screen reader support', () => {
     expect(input()).toHaveFocus()
   })
 })
+
+describe('Unsent messages', () => {
+  it('keeps what was typed when leaving the conversation and coming back', async () => {
+    const { unmount } = renderWithProviders(<ConversationView conversationId={1} />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Message à Jeremie' }), 'À ce soir')
+    unmount()
+
+    renderWithProviders(<ConversationView conversationId={1} />)
+
+    expect(await screen.findByRole('textbox', { name: 'Message à Jeremie' })).toHaveValue('À ce soir')
+  })
+
+  it('keeps one draft per conversation', async () => {
+    const { unmount } = renderWithProviders(<ConversationView conversationId={1} />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Message à Jeremie' }), 'Pour Jeremie')
+    unmount()
+
+    renderWithProviders(<ConversationView conversationId={2} />)
+
+    expect(await screen.findByRole('textbox', { name: 'Message à Patrick' })).toHaveValue('')
+  })
+
+  it('forgets the draft once the message is sent', async () => {
+    sendMessageMock.mockImplementation(async (input) => ({ ...input, id: 50, timestamp: 1700000000 }))
+    const { unmount } = renderWithProviders(<ConversationView conversationId={1} />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Message à Jeremie' }), 'Envoyé{Enter}')
+    await waitFor(() => expect(sendMessageMock).toHaveBeenCalled())
+    unmount()
+
+    renderWithProviders(<ConversationView conversationId={1} />)
+
+    expect(await screen.findByRole('textbox', { name: 'Message à Jeremie' })).toHaveValue('')
+  })
+
+  it('still works when the browser refuses storage', async () => {
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    })
+    renderWithProviders(<ConversationView conversationId={1} />)
+
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Message à Jeremie' }), 'Bonjour')
+
+    expect(screen.getByRole('textbox', { name: 'Message à Jeremie' })).toHaveValue('Bonjour')
+    setItem.mockRestore()
+  })
+})

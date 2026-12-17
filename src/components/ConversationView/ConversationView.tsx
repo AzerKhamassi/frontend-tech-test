@@ -42,7 +42,12 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
       </Head>
       <ConversationHeader titleId="conversation-title" correspondent={correspondent} />
       <MessageList conversationId={conversationId} userId={userId} correspondent={correspondent} />
-      <MessageComposer key={conversationId} recipientName={correspondent.nickname} onSend={send} />
+      <MessageComposer
+        key={conversationId}
+        draftKey={`conversation-${conversationId}`}
+        recipientName={correspondent.nickname}
+        onSend={send}
+      />
     </article>
   )
 }

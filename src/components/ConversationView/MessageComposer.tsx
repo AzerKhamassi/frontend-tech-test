@@ -1,11 +1,14 @@
 import { useId, useState } from 'react'
 import { MAX_MESSAGE_LENGTH, validateMessageBody } from '@/domain/message'
+import { useSessionDraft } from '@/hooks/useSessionDraft'
 import styles from './ConversationView.module.css'
 
 /** The character counter appears near the limit, to stay out of the way. */
 const COUNTER_THRESHOLD = MAX_MESSAGE_LENGTH * 0.9
 
 interface MessageComposerProps {
+  /** Where the unsent text is kept, e.g. one key per conversation. */
+  draftKey: string
   recipientName: string
   /** Rejects when the message could not be sent. */
   onSend: (body: string) => Promise<unknown>
@@ -13,8 +16,9 @@ interface MessageComposerProps {
   sendDisabled?: boolean
 }
 
-export function MessageComposer({ recipientName, onSend, sendDisabled = false }: MessageComposerProps) {
-  const [draft, setDraft] = useState('')
+export function MessageComposer({ draftKey, recipientName, onSend, sendDisabled = false }: MessageComposerProps) {
+  // Kept when switching conversations or reloading, until it is sent.
+  const [draft, setDraft] = useSessionDraft(draftKey)
   const [sendFailed, setSendFailed] = useState(false)
   const counterId = useId()
   const errorId = useId()

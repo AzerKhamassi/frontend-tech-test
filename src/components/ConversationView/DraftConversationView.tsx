@@ -75,7 +75,12 @@ export function DraftConversationView({ recipientId }: DraftConversationViewProp
           </ol>
         )}
       </div>
-      <MessageComposer recipientName={recipient.nickname} onSend={send} sendDisabled={start.isPending} />
+      <MessageComposer
+        draftKey={`new-conversation-${recipient.id}`}
+        recipientName={recipient.nickname}
+        onSend={send}
+        sendDisabled={start.isPending}
+      />
     </article>
   )
 }
