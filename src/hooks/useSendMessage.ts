@@ -45,7 +45,8 @@ export function useSendMessage(conversationId: Conversation['id'], authorId: Use
         ...messages.filter((m) => m.id !== context.temporaryId && m.id !== message.id),
         message,
       ])
-      // The API does not update the conversation date, so the cache is updated here.
+      // The server updates the conversation date too; updating the cache moves
+      // the conversation to the top of the list without waiting for a refetch.
       queryClient.setQueryData<Conversation[]>(queryKeys.conversations(authorId), (conversations) =>
         conversations?.map((c) => (c.id === conversationId ? { ...c, lastMessageTimestamp: message.timestamp } : c)),
       )
@@ -57,6 +58,7 @@ export function useSendMessage(conversationId: Conversation['id'], authorId: Use
       // Resync with the server once the last message in flight is done.
       if (queryClient.isMutating({ mutationKey }) === 1) {
         void queryClient.invalidateQueries({ queryKey: messagesKey })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.conversations(authorId) })
       }
     },
   })

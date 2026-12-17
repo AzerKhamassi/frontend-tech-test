@@ -3,6 +3,7 @@ import { useLoggedUserId } from '@/hooks/useLoggedUserId'
 import type { Conversation } from '@/types/conversation'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
+import { NewConversationButton } from '@/components/NewConversation/NewConversationButton'
 import { StaleDataNotice } from '@/components/StaleDataNotice/StaleDataNotice'
 import { ConversationListItem } from './ConversationListItem'
 import styles from './ConversationList.module.css'
@@ -44,9 +45,12 @@ export function ConversationList({ selectedId }: ConversationListProps) {
 
   return (
     <section className={styles.section} aria-labelledby="conversation-list-title">
-      <h1 id="conversation-list-title" className={styles.heading}>
-        Messages
-      </h1>
+      <div className={styles.headingRow}>
+        <h1 id="conversation-list-title" className={styles.heading}>
+          Messages
+        </h1>
+        <NewConversationButton />
+      </div>
       {conversations && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}
       {content}
     </section>

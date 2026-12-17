@@ -198,3 +198,45 @@ After a page reload, the list shows the old date again, because the mock API nev
 
 ### Result
 - `npm test` passes (93 tests), and `typecheck`, `lint` and `build` are clean.
+
+---
+
+## Step 5: New conversations (Bonus 1) and mock server fixes
+
+### Mock server fixes
+- **`src/server/server.js`** now starts json-server from code instead of its CLI, with the same routes, the same port and the same `npm run start-server` command. The reason: the middleware needs json-server's **live database**. The old middleware read `db.json` with `require()`, which caches it at startup.
+  - Options: `--port <number>`, or the `API_PORT` variable (default 3005), and `--unstable` for the step 4 mode (`npm run start-server:unstable`).
+- **Bugs fixed** (in `middleware/conversations.js`):
+  - **A new conversation now appears in the list** for both participants, without restarting the server.
+  - **Sending a message updates `lastMessageTimestamp`** of its conversation, so the list stays sorted by activity after a reload (the known limitation from step 3).
+- **Server-side validation**: the client validates too, but the server never trusts it. Each case answers `400 Invalid input`, as in the swagger:
+  - conversation with oneself, with an unknown user, or already existing (in either direction)
+  - message to an unknown conversation, from someone who is not part of it, with an empty body or no timestamp, or whose body does not match the URL
+- **Seed data**: two users were added (Amandine and Lucas). In the original data, user 1 already had a conversation with everyone, so Bonus 1 could not be shown.
+
+### New conversation (Bonus 1)
+- A **"+ Nouvelle"** button next to the "Messages" heading opens a **native `<dialog>`**. The browser provides focus trapping, Escape to close, an inert background and focus returning to the button. A click on the backdrop closes it too.
+- The dialog lists the **other users** alphabetically, never the logged user, with a search field.
+  - Users are fetched **only when the dialog opens**, and cached for 5 minutes.
+- **No duplicates, by design**: someone already in a conversation with the user shows "Ouvrir la conversation" and opens it. Only new people show "Démarrer une conversation". The server refuses duplicates anyway.
+- **Creating** sends a complete conversation, adds it to the cache, and **opens it immediately** ("Aucun message pour l'instant"). It is also refreshed from the server.
+- Every state is handled: loading, error with retry, no match, creation in progress (buttons disabled, "Création…"), and creation failed (an alert inside the dialog, which stays open).
+- After a message is sent, the conversation list is now also refetched, because the server keeps the date up to date.
+
+### Scalability note
+`GET /users` returns **every** user, which is fine for this mock but not for "millions of users". In production the picker would call a paginated search endpoint (for example `GET /users?search=pat&limit=20`) with a debounced input. The dialog already filters on a search field, so only the data source would change.
+
+### Tests
+19 new tests (112 in total):
+- The dialog: the list, sorting, never showing oneself, search, opening an existing conversation instead of creating a duplicate, creating then navigating, failure, and closing.
+- The server rules, run against an **in-memory** json-server database, so the tests never touch `db.json`.
+- A flaky test was fixed: the stale-data test asserted before the re-render and only passed by luck. It now waits with `findByRole`.
+
+### Checked in the browser
+- The dialog on desktop and mobile.
+- Created a conversation with Amandine: it opened at once and sat at the top of the list.
+- Sent a message to Patrick, then **reloaded the page**: Patrick is first with today's time, and Amandine is still listed. Both server bugs are fixed.
+- In the dialog, Amandine then shows "Ouvrir la conversation". Escape closes the dialog and focus returns to the button.
+
+### Result
+- `npm test` passes (112 tests), and `typecheck`, `lint` and `build` are clean.

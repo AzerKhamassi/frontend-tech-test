@@ -80,7 +80,7 @@ describe('ConversationList after a failed refresh', () => {
     getConversationsMock.mockRejectedValueOnce(new ApiError('http', 'Unavailable', 503))
     await act(() => queryClient.refetchQueries())
 
-    expect(screen.getByRole('status')).toHaveTextContent("Impossible d'actualiser pour le moment")
+    expect(await screen.findByRole('status')).toHaveTextContent("Impossible d'actualiser pour le moment")
     expect(screen.getAllByRole('link')).toHaveLength(3)
   })
 })
