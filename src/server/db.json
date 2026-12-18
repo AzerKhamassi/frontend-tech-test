@@ -75,6 +75,16 @@
       "id": 4,
       "nickname": "Elodie",
       "token": "xxxx"
+    },
+    {
+      "id": 5,
+      "nickname": "Amandine",
+      "token": "xxxx"
+    },
+    {
+      "id": 6,
+      "nickname": "Lucas",
+      "token": "xxxx"
     }
   ]
 }
