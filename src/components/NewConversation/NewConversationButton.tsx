@@ -29,7 +29,7 @@ export function NewConversationButton() {
       >
         <span aria-hidden="true">+</span> Nouvelle
       </button>
-      <dialog
+      <dialog // NOSONAR: the click is a mouse shortcut, the keyboard has the native Escape (S6847, S1082)
         ref={dialogRef}
         className={styles.dialog}
         aria-labelledby={titleId}

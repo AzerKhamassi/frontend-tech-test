@@ -30,7 +30,7 @@ export function NewConversationPicker({ titleId, onClose }: Readonly<NewConversa
   const choose = (user: User) => {
     const conversationId = existing.get(user.id)
     onClose()
-    void router.push(conversationId !== undefined ? `/conversations/${conversationId}` : `/conversations/new?with=${user.id}`)
+    void router.push(conversationId === undefined ? `/conversations/new?with=${user.id}` : `/conversations/${conversationId}`)
   }
 
   const query = search.trim()

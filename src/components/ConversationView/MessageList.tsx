@@ -77,7 +77,7 @@ export function MessageList({ conversationId, userId, correspondent }: Readonly<
       role="log"
       aria-label={`Messages avec ${correspondent.nickname}`}
       // Focusable so keyboard users can scroll through the history.
-      tabIndex={0}
+      tabIndex={0} // NOSONAR: a scrollable area must be focusable (S6845 does not know it scrolls)
       onScroll={handleScroll}
     >
       {messages && isError && <StaleDataNotice onRetry={() => refetch()} retrying={isFetching} />}

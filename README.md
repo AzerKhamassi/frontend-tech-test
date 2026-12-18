@@ -118,7 +118,7 @@ Data flows one way: **component → hook (React Query cache) → `api/` (fetch +
 
 ## Tests
 
-164 unit and component tests (Jest), and 33 end-to-end tests (Playwright):
+167 unit and component tests (Jest), and 33 end-to-end tests (Playwright):
 - **Unit**: domain rules, the HTTP client (timeout, cancellation, validation), endpoints, the retry policy.
 - **Components**, through user behaviour: the list, the conversation, optimistic sending and rollback, ordering, the dialog, the error boundary, offline, read-your-writes.
 - **Mock server rules**, against an in-memory database.

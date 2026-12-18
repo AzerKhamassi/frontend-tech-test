@@ -7,14 +7,14 @@
 // Started from code rather than the json-server CLI so the middlewares can use
 // json-server's live database, instead of a copy of db.json read at startup.
 
-const fs = require('fs')
-const path = require('path')
+const fs = require('node:fs')
+const path = require('node:path')
 const jsonServer = require('json-server')
 const routes = require('./routes.json')
 const { createConversationsMiddleware } = require('./middleware/conversations')
 
 const portArg = process.argv.indexOf('--port')
-const PORT = Number(portArg > -1 ? process.argv[portArg + 1] : process.env.API_PORT) || 3005
+const PORT = Number(portArg !== -1 ? process.argv[portArg + 1] : process.env.API_PORT) || 3005
 const unstable = process.argv.includes('--unstable')
 const e2e = process.argv.includes('--e2e')
 
@@ -30,7 +30,7 @@ if (e2e) {
   const seed = readSeed()
   // Each test starts from the seed data, whatever the previous one created.
   server.post('/__e2e/reset', (_req, res) => {
-    router.db.setState(JSON.parse(JSON.stringify(seed))).write()
+    router.db.setState(structuredClone(seed)).write()
     res.sendStatus(204)
   })
 }

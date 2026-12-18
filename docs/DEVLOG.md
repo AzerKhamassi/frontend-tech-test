@@ -416,3 +416,13 @@ SonarQube for IDE then reported S6819 ("Use `<output>` instead of the status rol
   - `tabIndex={0}` on the message lists: keyboard users need to focus a scrollable area to scroll it
   - the click handler on the `<dialog>`: it only closes on a backdrop click, a mouse shortcut; the keyboard has Escape
 - 164 unit and 33 end-to-end tests pass, including axe on every page.
+
+### SonarQube: modern JavaScript and React rules
+More findings from the editor came from `eslint-plugin-unicorn` and `eslint-plugin-react`, so the project was scanned with both.
+- **Avatar colour** (S7767, S7758): the hash used `| 0` and `charCodeAt`. The suggested `Math.trunc` is **not** equivalent: `| 0` also wraps to 32 bits, and without that a very long name overflows to `NaN` and the avatar loses its colour. The hash now uses `codePointAt` and a remainder at each step. Three unit tests cover it, one with a 5,000-character name.
+- **Skeleton keys** (S6479): the bubbles use their unique width as key instead of the index.
+- **Draft conversation** (S6845): its message area is no longer focusable, as it has no history to scroll.
+- **Small ones**: conditions written positively, `for...of` instead of `forEach`, `node:` imports and `structuredClone` in the mock server.
+- **Marked `NOSONAR`, with the reason in the code**: `tabIndex` on the real message list, the backdrop click on the `<dialog>`, and the `UnixSeconds` alias.
+- **Not followed**: `toSorted` and `replaceAll`, which Next's oldest supported browsers (Chrome 64, Safari 12) lack; `globalThis` instead of `window`, which is clearer for browser-only code.
+- 167 unit and 33 end-to-end tests pass.

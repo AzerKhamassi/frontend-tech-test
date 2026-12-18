@@ -1,5 +1,5 @@
 /** The API stores dates as Unix timestamps in seconds. */
-export type UnixSeconds = number
+export type UnixSeconds = number // NOSONAR: the name documents the unit (S6564)
 
 const LOCALE = 'fr-FR'
 

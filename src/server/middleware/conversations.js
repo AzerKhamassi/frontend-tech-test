@@ -28,7 +28,7 @@ function newConversationError(db, { senderId, recipientId } = {}) {
   const betweenThem = (c) =>
     (c.senderId === senderId && c.recipientId === recipientId) ||
     (c.senderId === recipientId && c.recipientId === senderId)
-  if (db.get('conversations').find(betweenThem).value()) {
+  if (db.get('conversations').find((c) => betweenThem(c)).value()) {
     return 'A conversation between these users already exists'
   }
   return null

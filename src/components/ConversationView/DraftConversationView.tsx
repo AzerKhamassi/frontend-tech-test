@@ -61,7 +61,7 @@ export function DraftConversationView({ recipientId }: Readonly<DraftConversatio
         <title>{`${recipient.nickname} - Nouvelle conversation - leboncoin`}</title>
       </Head>
       <ConversationHeader titleId="conversation-title" correspondent={recipient} />
-      <div className={styles.messages} role="log" aria-label={`Messages avec ${recipient.nickname}`} tabIndex={0}>
+      <div className={styles.messages} role="log" aria-label={`Messages avec ${recipient.nickname}`}>
         {sending === null ? (
           <EmptyState title="Nouvelle conversation" description={`Écrivez votre premier message à ${recipient.nickname}.`} />
         ) : (

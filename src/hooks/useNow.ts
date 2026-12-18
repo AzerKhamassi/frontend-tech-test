@@ -14,7 +14,7 @@ function subscribe(listener: () => void) {
     now = new Date()
     timer = setInterval(() => {
       now = new Date()
-      listeners.forEach((notify) => notify())
+      for (const notify of listeners) notify()
     }, TICK_MS)
   }
   return () => {

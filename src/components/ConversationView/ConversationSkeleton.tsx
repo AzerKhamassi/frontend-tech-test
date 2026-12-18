@@ -1,7 +1,7 @@
 import { LoadingStatus, Skeleton } from '@/components/Skeleton/Skeleton'
 import styles from './ConversationView.module.css'
 
-/** Bubbles of varied widths on both sides, so loading looks like a conversation. */
+/** Bubbles of varied widths on both sides, so loading looks like a conversation. Each width is unique: it is the key. */
 const BUBBLES = [
   { mine: false, width: '55%' },
   { mine: false, width: '35%' },
@@ -18,8 +18,8 @@ export function MessagesSkeleton({ announce = true }: Readonly<{ announce?: bool
       {announce && <LoadingStatus label="Chargement des messages…" />}
       <div className={styles.messageList} aria-hidden="true">
         <Skeleton className={styles.daySkeleton} width={96} height={22} round />
-        {BUBBLES.map(({ mine, width }, index) => (
-          <div key={index} className={styles.bubbleSkeleton} data-author={mine ? 'me' : 'them'}>
+        {BUBBLES.map(({ mine, width }) => (
+          <div key={width} className={styles.bubbleSkeleton} data-author={mine ? 'me' : 'them'}>
             <Skeleton width={width} height={38} round />
             <Skeleton width={36} height={10} />
           </div>
