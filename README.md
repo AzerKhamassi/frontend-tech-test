@@ -145,4 +145,4 @@ To **block merging until CI passes**, protect `main` in the repository settings:
 
 ## Time spent
 
-_To be completed._
+About 2 hours over two days, working with an AI coding assistant. I set the direction, and reviewed and tested the result.
