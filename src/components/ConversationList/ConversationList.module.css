@@ -26,6 +26,7 @@
 }
 
 .noResults {
+  display: block;
   padding: var(--space-6) var(--space-2);
   color: var(--color-text-muted);
   text-align: center;

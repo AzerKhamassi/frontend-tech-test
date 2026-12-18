@@ -1,4 +1,5 @@
 .banner {
+  display: block;
   flex: none;
   padding: var(--space-2) var(--space-4);
   background: #1a1a1a;

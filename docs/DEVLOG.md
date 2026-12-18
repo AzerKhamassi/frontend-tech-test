@@ -397,7 +397,7 @@ SonarQube for IDE flagged an inline component in `_app.tsx`, so the whole projec
   - `prefetchQuery`, deprecated in TanStack Query 5, was replaced by `queryClient.query(...).catch()`
   - the mobile-only end-to-end test is tagged `@mobile` and excluded from the desktop project, instead of being skipped
 - **Kept on purpose**: the `UnixSeconds` type alias ("redundant type alias"). It documents that API timestamps are in seconds, which is easy to get wrong.
-- 0 other findings. All 157 unit tests and 29 end-to-end tests pass.
+- 0 other findings from that rule set (it does not include Sonar's accessibility rules, see "SonarQube: accessibility rules" below). All 157 unit tests and 29 end-to-end tests pass.
 
 ### Demo user switcher
 The exercise has no login: the starter's `getLoggedUserId` returns 1 (Thibaut), and its comment invites better user management. To try the app from both sides of a conversation, a "Connecté en tant que (démo)" menu now sits above the conversation list.
@@ -408,3 +408,11 @@ The exercise has no login: the starter's `getLoggedUserId` returns 1 (Thibaut), 
 
 ### Global CSS import type
 The editor reported `Cannot find module or type declarations for side-effect import of '@/styles/globals.css'` (TS 2882). Next.js declares CSS Modules but not global stylesheets, and newer TypeScript (the editor's, and the default from TypeScript 6) checks side-effect imports. `src/types/css.d.ts` declares `*.css`; CSS Modules keep Next's more specific types.
+
+### SonarQube: accessibility rules
+SonarQube for IDE then reported S6819 ("Use `<output>` instead of the status role"). The first scan had missed it, because `eslint-plugin-sonarjs` does not include Sonar's accessibility rules. The components were scanned again with the `eslint-plugin-jsx-a11y` strict rules plus `prefer-tag-over-role`.
+- **Fixed**: the four `role="status"` elements (stale data notice, loading status, offline banner, search result count) are now `<output>`, whose built-in role is `status`. Screen readers get the same role, and the look is unchanged (`display: block` where needed).
+- **Kept on purpose**:
+  - `tabIndex={0}` on the message lists: keyboard users need to focus a scrollable area to scroll it
+  - the click handler on the `<dialog>`: it only closes on a backdrop click, a mouse shortcut; the keyboard has Escape
+- 164 unit and 33 end-to-end tests pass, including axe on every page.

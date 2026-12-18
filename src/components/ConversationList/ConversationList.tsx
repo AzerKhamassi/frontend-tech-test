@@ -86,9 +86,9 @@ function SearchableConversations({ conversations, userId, selectedId }: Readonly
       />
       {/* Screen readers hear how many conversations match; sighted users see the list. */}
       {query && (
-        <p role="status" className={results.length > 0 ? 'visually-hidden' : styles.noResults}>
+        <output className={results.length > 0 ? 'visually-hidden' : styles.noResults}>
           {searchResultLabel(results.length, query)}
-        </p>
+        </output>
       )}
       {results.length > 0 && (
         <nav aria-label="Conversations">

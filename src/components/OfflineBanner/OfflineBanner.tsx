@@ -9,8 +9,8 @@ export function OfflineBanner() {
   const online = useOnlineStatus()
 
   return (
-    <div role="status" className={online ? 'visually-hidden' : styles.banner}>
+    <output className={online ? 'visually-hidden' : styles.banner}>
       {online ? '' : 'Vous êtes hors ligne. Vos messages partiront dès le retour de la connexion.'}
-    </div>
+    </output>
   )
 }
